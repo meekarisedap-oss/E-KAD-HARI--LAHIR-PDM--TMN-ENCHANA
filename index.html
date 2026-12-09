@@ -2464,34 +2464,110 @@
       showToast('Senarai ahli lama telah dikosongkan.');
     }
 
-    function parseCsvLine(line) {
-      const result = [];
-      let current = '';
+    function detectCsvDelimiter(text) {
+      const sampleLines = text.split(/\r?\n/).filter((l) => l.trim().length > 0).slice(0, 5);
+      if (sampleLines.length === 0) return ',';
+
+      const delimiters = [',', ';', '\t'];
+      let bestDelim = ',';
+      let bestScore = -1;
+
+      delimiters.forEach((delim) => {
+        let inQuotes = false;
+        let count = 0;
+        sampleLines.forEach((line) => {
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              inQuotes = !inQuotes;
+            } else if (ch === delim && !inQuotes) {
+              count++;
+            }
+          }
+        });
+        if (count > bestScore) {
+          bestScore = count;
+          bestDelim = delim;
+        }
+      });
+
+      return bestDelim;
+    }
+
+    function parseCsvRows(text, delimiter = ',') {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = '';
       let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
+
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const nextCh = cleanText[i + 1];
+
         if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          result.push(current.trim());
-          current = '';
+          if (inQuotes && nextCh === '"') {
+            currentVal += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = '';
+        } else if ((ch === '\n' || (ch === '\r' && nextCh === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          currentRow.push(currentVal.trim());
+          if (currentRow.some((cell) => cell.length > 0)) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentVal = '';
+        } else if (ch === '\r' && !inQuotes) {
+          currentRow.push(currentVal.trim());
+          if (currentRow.some((cell) => cell.length > 0)) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentVal = '';
         } else {
-          current += ch;
+          currentVal += ch;
         }
       }
-      result.push(current.trim());
-      return result;
+
+      if (currentVal.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        if (currentRow.some((cell) => cell.length > 0)) {
+          rows.push(currentRow);
+        }
+      }
+
+      return rows;
+    }
+
+    function isHeaderRow(cols) {
+      const joined = cols.map((c) => c.toLowerCase()).join(' ');
+      return (
+        joined.includes('no ahli') ||
+        joined.includes('no. ahli') ||
+        (joined.includes('nama') && (joined.includes('no kp') || joined.includes('tarikh lahir') || joined.includes('no tel')))
+      );
     }
 
     function normalizeDateFlexible(raw) {
       const s = String(raw || '').trim();
       if (!s) return '';
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      const slash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      const slash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
       if (slash) {
         const d = slash[1].padStart(2, '0');
         const m = slash[2].padStart(2, '0');
-        return `${slash[3]}-${m}-${d}`;
+        let y = slash[3];
+        if (y.length === 2) {
+          const numY = parseInt(y, 10);
+          y = numY > 35 ? '19' + y : '20' + y;
+        }
+        return `${y}-${m}-${d}`;
       }
       return s;
     }
@@ -2510,15 +2586,22 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target.result || '';
-        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-        if (lines.length < 2) {
+        const delimiter = detectCsvDelimiter(text);
+        const rows = parseCsvRows(text, delimiter);
+
+        if (rows.length === 0) {
           showToast('Fail CSV kosong atau tiada baris data.');
+          event.target.value = '';
           return;
         }
 
+        const startIdx = isHeaderRow(rows[0]) ? 1 : 0;
         let added = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = parseCsvLine(lines[i]);
+
+        for (let i = startIdx; i < rows.length; i++) {
+          const cols = rows[i];
+          if (!cols || cols.length === 0) continue;
+
           // 10 Lajur: NO AHLI, NAMA, NO KP, ALAMAT, NO TEL, CAWANGAN, BAHAGIAN, KATEGORI AHLI, TARIKH LAHIR, UMUR (lajur 11 PDM pilihan)
           const rawMemberNo = cols[0] || '';
           const fullName = cols[1] || '';
@@ -2538,9 +2621,9 @@
           const branch = isBlankOrDash(rawBranch) ? 'Tiada' : rawBranch.trim();
           const division = isBlankOrDash(rawDivision) ? 'Tiada' : rawDivision.trim();
 
-          // Pastikan baris yang mempunyai No. Ahli atau Nama tidak dilangkau walaupun sesetengah lajur kosong
-          if (!fullName && isBlankOrDash(rawMemberNo)) continue;
-          const safeFullName = fullName || `Ahli ${memberNo}`;
+          // Pastikan semua baris yang mempunyai sebarang data (termasuk No. Ahli seperti 1063) tetap diimport
+          if (!cols.some((c) => !isBlankOrDash(c))) continue;
+          const safeFullName = fullName || (memberNo !== 'Bukan Ahli' ? `Ahli ${memberNo}` : 'Ahli Tanpa Nama');
 
           state.members.push({
             id: 'm_csv_' + Date.now() + '_' + i,
@@ -2565,6 +2648,7 @@
         saveMembers();
         renderMembersTable();
         refreshDashboard();
+        renderCalendar();
         event.target.value = '';
         showToast(`Berjaya mengimport ${added} rekod ahli daripada fail CSV.`);
       };
