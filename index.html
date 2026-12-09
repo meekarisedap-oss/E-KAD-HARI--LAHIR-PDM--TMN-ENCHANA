@@ -2538,12 +2538,14 @@
           const branch = isBlankOrDash(rawBranch) ? 'Tiada' : rawBranch.trim();
           const division = isBlankOrDash(rawDivision) ? 'Tiada' : rawDivision.trim();
 
-          if (!fullName) continue;
+          // Pastikan baris yang mempunyai No. Ahli atau Nama tidak dilangkau walaupun sesetengah lajur kosong
+          if (!fullName && isBlankOrDash(rawMemberNo)) continue;
+          const safeFullName = fullName || `Ahli ${memberNo}`;
 
           state.members.push({
             id: 'm_csv_' + Date.now() + '_' + i,
             memberNo,
-            fullName,
+            fullName: safeFullName,
             icNo,
             address,
             phone: phone || '-',
