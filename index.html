@@ -1,1 +1,173 @@
-function parseBirthParts(isoDate) { const s = String(isoDate || '').trim(); if (!s) return null; const isoMatch = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/); if (isoMatch) { const y = parseInt(isoMatch[1], 10); const m = parseInt(isoMatch[2], 10); const d = parseInt(isoMatch[3], 10); if (isValidCalendarYMD(y, m, d)) { return { year: y, month: m, day: d }; } } const dmyMatch = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/); if (dmyMatch) { const d = parseInt(dmyMatch[1], 10); const m = parseInt(dmyMatch[2], 10); const y = dmyMatch[3].length === 2 ? normalizeTwoDigitYear(dmyMatch[3]) : parseInt(dmyMatch[3], 10); if (isValidCalendarYMD(y, m, d)) { return { year: y, month: m, day: d }; } } // Sokongan format tarikh Bahasa Melayu / Inggeris seperti "10 Disember 2003" atau "10 Dec 2003" const monthNameMap = { jan: 1, januari: 1, january: 1, feb: 2, februari: 2, february: 2, mac: 3, mar: 3, march: 3, apr: 4, april: 4, mei: 5, may: 5, jun: 6, june: 6, jul: 7, julai: 7, july: 7, ogo: 8, ogos: 8, aug: 8, august: 8, sep: 9, september: 9, okt: 10, oktober: 10, oct: 10, october: 10, nov: 11, november: 11, dis: 12, disember: 12, dec: 12, december: 12 }; const textMonthMatch = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})$/); if (textMonthMatch) { const d = parseInt(textMonthMatch[1], 10); const m = monthNameMap[textMonthMatch[2].toLowerCase()]; const y = parseInt(textMonthMatch[3], 10); if (m && isValidCalendarYMD(y, m, d)) { return { year: y, month: m, day: d }; } } return null; } function parseBirthFromIc(icNo) { const digits = String(icNo || '').replace(/\D/g, ''); if (digits.length < 6) return ''; const yy = digits.slice(0, 2); const mm = digits.slice(2, 4); const dd = digits.slice(4, 6); const year = normalizeTwoDigitYear(yy); const month = parseInt(mm, 10); const day = parseInt(dd, 10); if (!isValidCalendarYMD(year, month, day)) return ''; return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`; } function repairMemberBirthDates(membersList) { if (!Array.isArray(membersList)) return []; return membersList.map((m) => { if (!m || typeof m !== 'object') return m; const normalized = normalizeDateFlexible(m.birthDate || ''); if (parseBirthParts(normalized)) { return { ...m, birthDate: normalized }; } const fromIc = parseBirthFromIc(m.icNo || ''); if (fromIc && parseBirthParts(fromIc)) { return { ...m, birthDate: fromIc }; } return m; }); } function loadAppState() { try { const rawMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS); const parsedMembers = rawMembers ? JSON.parse(rawMembers) : getDefaultSeedMembers(); state.members = repairMemberBirthDates(Array.isArray(parsedMembers) ? parsedMembers : getDefaultSeedMembers()); if (!rawMembers) saveMembers(); const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY); const parsedHistory = rawHistory ? JSON.parse(rawHistory) : []; state.history = Array.isArray(parsedHistory) ? parsedHistory : []; const rawPref = localStorage.getItem(STORAGE_KEYS.CARD_PREF); if (rawPref) { const pref = JSON.parse(rawPref); const headlineEl = document.getElementById('cardHeadlineInput'); const senderEl = document.getElementById('cardSenderInput'); if (pref.theme) state.selectedTheme = pref.theme; if (pref.headline && headlineEl) headlineEl.value = pref.headline; if (pref.sender && senderEl) senderEl.value = pref.sender; } } catch (err) { console.error('Gagal memuatkan data:', err); state.members = getDefaultSeedMembers(); } } function saveMembers() { try { localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(state.members)); } catch (err) { console.warn('localStorage penuh, cuba simpan tanpa gambar besar:', err); try { const lightMembers = state.members.map((m) => ({ ...m, photoDataUrl: '' })); localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(lightMembers)); showToast('Storan penuh: gambar profil besar dikosongkan supaya data ahli tetap tersimpan.'); } catch (err2) { showToast('Storan pelayar penuh. Sila buat Sandaran JSON.'); } } } function saveHistory() { try { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history)); } catch (err) { console.warn('Gagal simpan sejarah:', err); } } function saveCardPrefs() { try { localStorage.setItem( STORAGE_KEYS.CARD_PREF, JSON.stringify({ theme: state.selectedTheme, headline: document.getElementById('cardHeadlineInput')?.value || 'Selamat Hari Lahir!', sender: document.getElementById('cardSenderInput')?.value || '' }) ); } catch (err) { console.warn('Gagal simpan tetapan kad:', err); } } window.onload = function () { try { loadAppState(); const todayMatch = state.members.find((m) => isBirthdayToday(m.birthDate)); if (todayMatch) state.selectedMemberId = todayMatch.id; const msgEl = document.getElementById('cardMessageInput'); if (msgEl) msgEl.value = MESSAGE_TEMPLATES.formal; refreshDashboard(); renderMembersTable(); renderCalendar(); populateStudioMemberSelect(); renderCardPreview(); renderTatapanLogo(); document.querySelectorAll('.badge').forEach((badge) => { if (!badge.closest('.view-section')) { badge.style.cursor = 'pointer'; badge.title = 'Klik untuk ke Kalendar Tahunan'; badge.addEventListener('click', () => switchView('calendar')); } }); } catch (err) { console.error('Ralat inisialisasi aplikasi:', err); } };
+<!-- ... existing code ... -->
+    function parseBirthParts(isoDate) {
+      const s = String(isoDate || '').trim();
+      if (!s) return null;
+
+      const isoMatch = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+      if (isoMatch) {
+        const y = parseInt(isoMatch[1], 10);
+        const m = parseInt(isoMatch[2], 10);
+        const d = parseInt(isoMatch[3], 10);
+        if (isValidCalendarYMD(y, m, d)) {
+          return { year: y, month: m, day: d };
+        }
+      }
+
+      const dmyMatch = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+      if (dmyMatch) {
+        const d = parseInt(dmyMatch[1], 10);
+        const m = parseInt(dmyMatch[2], 10);
+        const y = dmyMatch[3].length === 2
+          ? normalizeTwoDigitYear(dmyMatch[3])
+          : parseInt(dmyMatch[3], 10);
+        if (isValidCalendarYMD(y, m, d)) {
+          return { year: y, month: m, day: d };
+        }
+      }
+
+      const monthNameMap = {
+        jan: 1, januari: 1, january: 1,
+        feb: 2, februari: 2, february: 2,
+        mac: 3, mar: 3, march: 3,
+        apr: 4, april: 4,
+        mei: 5, may: 5,
+        jun: 6, june: 6,
+        jul: 7, julai: 7, july: 7,
+        ogo: 8, ogos: 8, aug: 8, august: 8,
+        sep: 9, september: 9,
+        okt: 10, oktober: 10, oct: 10, october: 10,
+        nov: 11, november: 11,
+        dis: 12, disember: 12, dec: 12, december: 12
+      };
+      const textMonthMatch = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})$/);
+      if (textMonthMatch) {
+        const d = parseInt(textMonthMatch[1], 10);
+        const m = monthNameMap[textMonthMatch[2].toLowerCase()];
+        const y = parseInt(textMonthMatch[3], 10);
+        if (m && isValidCalendarYMD(y, m, d)) {
+          return { year: y, month: m, day: d };
+        }
+      }
+
+      return null;
+    }
+
+    function parseBirthFromIc(icNo) {
+      const digits = String(icNo || '').replace(/\D/g, '');
+      if (digits.length < 6) return '';
+      const yy = digits.slice(0, 2);
+      const mm = digits.slice(2, 4);
+      const dd = digits.slice(4, 6);
+      const year = normalizeTwoDigitYear(yy);
+      const month = parseInt(mm, 10);
+      const day = parseInt(dd, 10);
+      if (!isValidCalendarYMD(year, month, day)) return '';
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function repairMemberBirthDates(membersList) {
+      if (!Array.isArray(membersList)) return [];
+      return membersList.map((m) => {
+        if (!m || typeof m !== 'object') return m;
+        const normalized = normalizeDateFlexible(m.birthDate || '');
+        if (parseBirthParts(normalized)) {
+          return { ...m, birthDate: normalized };
+        }
+        const fromIc = parseBirthFromIc(m.icNo || '');
+        if (fromIc && parseBirthParts(fromIc)) {
+          return { ...m, birthDate: fromIc };
+        }
+        return m;
+      });
+    }
+<!-- ... existing code ... -->
+    function loadAppState() {
+      try {
+        const rawMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
+        const parsedMembers = rawMembers ? JSON.parse(rawMembers) : null;
+        state.members = repairMemberBirthDates(Array.isArray(parsedMembers) ? parsedMembers : getDefaultSeedMembers());
+        if (!rawMembers) saveMembers();
+
+        const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        const parsedHistory = rawHistory ? JSON.parse(rawHistory) : [];
+        state.history = Array.isArray(parsedHistory) ? parsedHistory : [];
+
+        const rawPref = localStorage.getItem(STORAGE_KEYS.CARD_PREF);
+        if (rawPref) {
+          const pref = JSON.parse(rawPref);
+          const headlineEl = document.getElementById('cardHeadlineInput');
+          const senderEl = document.getElementById('cardSenderInput');
+          if (pref.theme) state.selectedTheme = pref.theme;
+          if (pref.headline && headlineEl) headlineEl.value = pref.headline;
+          if (pref.sender && senderEl) senderEl.value = pref.sender;
+        }
+      } catch (err) {
+        console.error('Gagal memuatkan data:', err);
+        state.members = getDefaultSeedMembers();
+      }
+    }
+
+    function saveMembers() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(state.members));
+      } catch (err) {
+        console.warn('localStorage penuh, cuba simpan tanpa gambar besar:', err);
+        try {
+          const lightMembers = state.members.map((m) => ({ ...m, photoDataUrl: '' }));
+          localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(lightMembers));
+          showToast('Storan penuh: gambar profil besar dikosongkan supaya data ahli tetap tersimpan.');
+        } catch (err2) {
+          showToast('Storan pelayar penuh. Sila buat Sandaran JSON.');
+        }
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+      } catch (err) {
+        console.warn('Gagal simpan sejarah:', err);
+      }
+    }
+
+    function saveCardPrefs() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEYS.CARD_PREF,
+          JSON.stringify({
+            theme: state.selectedTheme,
+            headline: document.getElementById('cardHeadlineInput')?.value || 'Selamat Hari Lahir!',
+            sender: document.getElementById('cardSenderInput')?.value || ''
+          })
+        );
+      } catch (err) {
+        console.warn('Gagal simpan tetapan kad:', err);
+      }
+    }
+<!-- ... existing code ... -->
+    window.onload = function () {
+      try {
+        loadAppState();
+        const todayMatch = state.members.find((m) => isBirthdayToday(m.birthDate));
+        if (todayMatch) state.selectedMemberId = todayMatch.id;
+        const msgEl = document.getElementById('cardMessageInput');
+        if (msgEl) msgEl.value = MESSAGE_TEMPLATES.formal;
+        refreshDashboard();
+        renderMembersTable();
+        renderCalendar();
+        populateStudioMemberSelect();
+        renderCardPreview();
+        renderTatapanLogo();
+
+        document.querySelectorAll('.badge').forEach((badge) => {
+          if (!badge.closest('.view-section')) {
+            badge.style.cursor = 'pointer';
+            badge.title = 'Klik untuk ke Kalendar Tahunan';
+            badge.addEventListener('click', () => switchView('calendar'));
+          }
+        });
+      } catch (err) {
+        console.error('Ralat inisialisasi aplikasi:', err);
+      }
+    };
+<!-- ... existing code ... -->
