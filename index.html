@@ -1747,25 +1747,46 @@
         .replace(/'/g, '&#39;');
     }
 
+    function normalizeTwoDigitYear(yy) {
+      const numY = parseInt(yy, 10);
+      if (isNaN(numY)) return 1990;
+      const curTwoDigit = new Date().getFullYear() % 100;
+      return numY <= curTwoDigit ? 2000 + numY : 1900 + numY;
+    }
+
+    function isValidCalendarYMD(y, m, d) {
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return false;
+      if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+
     function parseBirthParts(isoDate) {
       const s = String(isoDate || '').trim();
       if (!s) return null;
-      const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+
+      const isoMatch = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
       if (isoMatch) {
-        return {
-          year: parseInt(isoMatch[1], 10),
-          month: parseInt(isoMatch[2], 10),
-          day: parseInt(isoMatch[3], 10)
-        };
+        const y = parseInt(isoMatch[1], 10);
+        const m = parseInt(isoMatch[2], 10);
+        const d = parseInt(isoMatch[3], 10);
+        if (isValidCalendarYMD(y, m, d)) {
+          return { year: y, month: m, day: d };
+        }
       }
-      const dmyMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+
+      const dmyMatch = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
       if (dmyMatch) {
-        return {
-          year: parseInt(dmyMatch[3], 10),
-          month: parseInt(dmyMatch[2], 10),
-          day: parseInt(dmyMatch[1], 10)
-        };
+        const d = parseInt(dmyMatch[1], 10);
+        const m = parseInt(dmyMatch[2], 10);
+        const y = dmyMatch[3].length === 2
+          ? normalizeTwoDigitYear(dmyMatch[3])
+          : parseInt(dmyMatch[3], 10);
+        if (isValidCalendarYMD(y, m, d)) {
+          return { year: y, month: m, day: d };
+        }
       }
+
       return null;
     }
 
@@ -2093,6 +2114,9 @@
           const p = parseBirthParts(m.birthDate);
           if (!p) return { member: m, daysAway: 999 };
           let nextBday = new Date(today.getFullYear(), p.month - 1, p.day);
+          if (isNaN(nextBday.getTime())) {
+            nextBday = new Date(today.getFullYear(), p.month - 1, 28);
+          }
           if (nextBday < todayMid) {
             nextBday = new Date(today.getFullYear() + 1, p.month - 1, p.day);
           }
@@ -2495,18 +2519,17 @@
     function normalizeDateFlexible(raw) {
       const s = String(raw || '').trim();
       if (!s) return '';
-      if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
-        const parts = s.split('-');
-        return `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+      const isoMatch = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
       }
-      const slash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      const slash = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
       if (slash) {
         const d = slash[1].padStart(2, '0');
         const m = slash[2].padStart(2, '0');
         let y = slash[3];
         if (y.length === 2) {
-          const numY = parseInt(y, 10);
-          y = numY > 35 ? '19' + y : '20' + y;
+          y = String(normalizeTwoDigitYear(y));
         }
         return `${y}-${m}-${d}`;
       }
@@ -2588,7 +2611,7 @@
               division,
               pdm,
               category,
-              birthDate: birthDate || '1990-01-01',
+              birthDate,
               age,
               gender: inferGenderFromIc(icNo),
               cardStatus: 'Belum dihantar',
