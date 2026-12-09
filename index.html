@@ -803,7 +803,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card-org-logo {
@@ -818,10 +818,24 @@
 
     .card-kicker {
       font-size: 0.74rem;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       font-weight: 800;
-      opacity: 0.85;
+      opacity: 0.88;
+    }
+
+    .card-pdm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(212, 168, 83, 0.28);
+      border: 1px solid rgba(212, 168, 83, 0.6);
     }
 
     .card-headline {
@@ -2247,7 +2261,7 @@
 
       const filtered = state.members.filter((m) => {
         const meta = getMemberCardMeta(m);
-        const hay = `${meta.memberNoLabel} ${m.fullName} ${m.phone} ${meta.branchLabel} ${meta.divisionLabel} ${meta.categoryLabel}`.toLowerCase();
+        const hay = `${meta.memberNoLabel} ${m.fullName} ${m.phone} ${meta.branchLabel} ${meta.divisionLabel} ${meta.categoryLabel} ${meta.pdmLabel}`.toLowerCase();
         if (search && !hay.includes(search)) return false;
 
         if (monthVal !== 'all') {
@@ -2981,12 +2995,17 @@
 
       return `
         ${logoHtml}
-        <div class="card-kicker">🎂 Ulang Tahun Kelahiran • ${escapeHtml(meta.pdmLabel)}</div>
+        <div class="card-kicker">🎂 Ulang Tahun Kelahiran</div>
+        <div class="card-pdm-pill">🏛️ PDM: ${escapeHtml(meta.pdmLabel)}</div>
         <div class="card-headline">${escapeHtml(headline)}</div>
         <div class="card-photo-frame">${photoHtml}</div>
         <div class="card-member-name">${escapeHtml(m.fullName)}</div>
         <div class="card-meta-pill">${formatBirthDateMs(m.birthDate)} • ${escapeHtml(meta.ageLabel)}</div>
         <div class="card-details-grid">
+          <div class="card-detail-item">
+            <span class="card-detail-label">PDM</span>
+            <span class="card-detail-value">${escapeHtml(meta.pdmLabel)}</span>
+          </div>
           <div class="card-detail-item">
             <span class="card-detail-label">Kategori</span>
             <span class="card-detail-value">${escapeHtml(meta.categoryLabel)}</span>
@@ -2996,12 +3015,8 @@
             <span class="card-detail-value">${escapeHtml(meta.memberNoLabel)}</span>
           </div>
           <div class="card-detail-item">
-            <span class="card-detail-label">Cawangan</span>
-            <span class="card-detail-value">${escapeHtml(meta.branchLabel)}</span>
-          </div>
-          <div class="card-detail-item">
-            <span class="card-detail-label">Bahagian</span>
-            <span class="card-detail-value">${escapeHtml(meta.divisionLabel)}</span>
+            <span class="card-detail-label">Cawangan / Bahagian</span>
+            <span class="card-detail-value">${escapeHtml(meta.branchLabel)} • ${escapeHtml(meta.divisionLabel)}</span>
           </div>
         </div>
         <div class="card-message-body">${escapeHtml(message)}</div>
@@ -3083,7 +3098,7 @@
       const message = document.getElementById('cardMessageInput')?.value || MESSAGE_TEMPLATES.formal;
       const sender = document.getElementById('cardSenderInput')?.value || 'Daripada Pengurusan & Keluarga Besar Persatuan';
       const meta = getMemberCardMeta(member);
-      return `*${headline}*\nKepada: *${member.fullName}* (${meta.categoryLabel} • ${meta.ageLabel})\nTarikh Lahir: ${formatBirthDateMs(member.birthDate)}\n\n${message}\n\n_${sender}_`;
+      return `*${headline}*\nKepada: *${member.fullName}* (${meta.pdmLabel} • ${meta.categoryLabel} • ${meta.ageLabel})\nTarikh Lahir: ${formatBirthDateMs(member.birthDate)}\n\n${message}\n\n_${sender}_`;
     }
 
     async function renderCardToCanvas(cardElement) {
@@ -3136,18 +3151,23 @@
       const message = document.getElementById('cardMessageInput')?.value || MESSAGE_TEMPLATES.formal;
       const sender = document.getElementById('cardSenderInput')?.value || 'Daripada Pengurusan & Keluarga Besar Persatuan';
 
-      let curY = 44;
+      let curY = 40;
       ctx.fillStyle = subColor;
       ctx.font = '700 11px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`ULANG TAHUN KELAHIRAN • ${meta.pdmLabel.toUpperCase()}`, w / 2, curY);
+      ctx.fillText('ULANG TAHUN KELAHIRAN', w / 2, curY);
 
-      curY += 34;
+      curY += 20;
+      ctx.fillStyle = textColor;
+      ctx.font = '800 11px Inter, sans-serif';
+      ctx.fillText(`PDM: ${meta.pdmLabel.toUpperCase()}`, w / 2, curY);
+
+      curY += 32;
       ctx.fillStyle = textColor;
       ctx.font = '700 26px Georgia, serif';
       ctx.fillText(headline, w / 2, curY);
 
-      curY += 66;
+      curY += 64;
       const radius = 44;
       const photoImg = cardElement.querySelector('.card-photo-frame img');
       ctx.save();
@@ -3178,7 +3198,7 @@
       ctx.arc(w / 2, curY, radius, 0, Math.PI * 2);
       ctx.stroke();
 
-      curY += 72;
+      curY += 70;
       ctx.fillStyle = textColor;
       ctx.font = '700 18px Georgia, serif';
       ctx.fillText(member ? member.fullName : 'Ahli Kehormat', w / 2, curY);
@@ -3189,12 +3209,12 @@
       const bdayText = member ? `${formatBirthDateMs(member.birthDate)} • ${meta.ageLabel}` : '';
       ctx.fillText(bdayText, w / 2, curY);
 
-      curY += 24;
+      curY += 22;
       ctx.fillStyle = subColor;
       ctx.font = '600 11px Inter, sans-serif';
-      ctx.fillText(`${meta.categoryLabel} | No. Ahli: ${meta.memberNoLabel} | ${meta.branchLabel}`, w / 2, curY);
+      ctx.fillText(`PDM: ${meta.pdmLabel} | ${meta.categoryLabel} | No. Ahli: ${meta.memberNoLabel}`, w / 2, curY);
 
-      curY += 28;
+      curY += 26;
       ctx.fillStyle = textColor;
       ctx.font = '500 13px Inter, sans-serif';
       const maxWidth = w - 64;
