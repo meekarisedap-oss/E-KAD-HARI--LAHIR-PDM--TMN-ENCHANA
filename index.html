@@ -367,8 +367,14 @@
           </button>
           <input id="restoreJsonFileInput" type="file" accept=".json,application/json" onchange="restoreBackupFile(event)" class="hidden" />
         </div>
+        <button type="button" onclick="forceYear2027()" class="w-full rounded-xl bg-amber-950/60 hover:bg-amber-900/70 border border-amber-800/60 px-3 py-2 text-[10px] font-extrabold text-amber-300 uppercase cursor-pointer transition">
+          TETAPKAN TAHUN 2027
+        </button>
         <button type="button" onclick="resetSystemData()" class="w-full rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-900/60 px-3 py-2 text-[10px] font-extrabold text-rose-300 uppercase cursor-pointer transition">
           KOSONGKAN SEMUA REKOD
+        </button>
+        <button type="button" onclick="forceYear2027()" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 text-[10px] font-extrabold uppercase cursor-pointer transition">
+          TETAPKAN TAHUN 2027
         </button>
       </div>
     </aside>
@@ -1089,6 +1095,20 @@
       return Math.max(2027, sysY);
     }
 
+    function forceYear2027() {
+      state.calendarYear = 2027;
+      state.draft.year = "2027";
+      state.members = state.members.map((m) => ({
+        ...m,
+        year: "2027",
+        age: m.dob && m.dob !== "TIADA" ? calculateAgeLabel(m.dob, 2027) : (m.age || "TIADA")
+      }));
+      calSelectedDay = null;
+      saveAll();
+      refreshUI();
+      notify("TAHUN SISTEM & REKOD DITETAPKAN KE 2027");
+    }
+
     function syncCalendarYearSelectOptions() {
       const sel = document.getElementById("calYearSelect");
       if (!sel) return;
@@ -1135,12 +1155,13 @@
     }
 
     function extractYearLabel(dobStr, fallbackYear = String(getActiveCalendarYear())) {
+      const cleanFallback = upperTrim(fallbackYear);
+      if (cleanFallback && cleanFallback !== "-") return cleanFallback;
       const parts = parseDobParts(dobStr);
       if (parts && parts.year && !isNaN(parts.year)) {
         return String(parts.year);
       }
-      const cleanFallback = upperTrim(fallbackYear);
-      return cleanFallback && cleanFallback !== "-" ? cleanFallback : String(getActiveCalendarYear());
+      return String(getActiveCalendarYear());
     }
 
     function isNonMemberCategory(catVal) {
@@ -1264,7 +1285,7 @@
         ...parsed,
         calendarYear: (() => {
           const py = parseInt(parsed.calendarYear, 10);
-          if (!isNaN(py) && py >= 1900 && py <= 2100) return py;
+          if (!isNaN(py) && py >= 2027 && py <= 2100) return py;
           return Math.max(2027, parseInt(getCurrentSystemYear(), 10));
         })(),
         logo: parsed.logo || DEFAULT_LOGO_MAIN,
@@ -1273,13 +1294,30 @@
           ...structuredClone(INITIAL_STATE.draft),
           ...(parsed.draft || {}),
           pdm: formatPdmOrDefault(parsed.draft?.pdm),
-          year: upperTrim(parsed.draft?.year) || String(parseInt(parsed.calendarYear, 10) || Math.max(2027, parseInt(getCurrentSystemYear(), 10)))
+          year: String(Math.max(2027, parseInt(parsed.draft?.year || parsed.calendarYear, 10) || 2027))
         },
         members
       };
 
       syncLogos();
       refreshUI();
+    }
+
+    function forceYear2027() {
+      state.calendarYear = 2027;
+      state.draft.year = "2027";
+      state.members = (state.members || []).map((m) => {
+        const dob = m.dob || "TIADA";
+        return {
+          ...m,
+          year: "2027",
+          age: dob !== "TIADA" ? calculateAgeLabel(dob, 2027) : (m.age || "TIADA")
+        };
+      });
+      calSelectedDay = null;
+      saveAll();
+      refreshUI();
+      notify("TAHUN 2027 TELAH DITETAPKAN");
     }
 
     function saveAll() {
@@ -2207,6 +2245,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       bindAuthListeners();
       loadLocal();
+      forceYear2027();
       renderAuthGate();
       refreshUI();
       switchSection("dashboard");
