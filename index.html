@@ -3,1289 +3,2268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Pengurusan &amp; Kad Ucapan Hari Lahir Ahli</title>
+  <title>SISTEM KAD HARI LAHIR 2027 — EDISI MESRA & ANGGUN</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* ==========================================================================
+       ASAS TIPOGRAFI & REKA BENTUK MODEN
+       ========================================================================== */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Cinzel', Georgia, serif;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: var(--font-sans);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.25rem 0.65rem;
+
+    .font-card-display {
+      font-family: var(--font-display);
+    }
+
+    /* Bar Skrol Halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
       border-radius: 9999px;
-      font-size: 0.75rem;
-      font-weight: 600;
     }
-    .toast-enter {
-      animation: fadeSlideIn 0.25s ease-out forwards;
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+
+    /* ==========================================================================
+       REKA BENTUK KAD UCAPAN A4 (ANGGUN, SIMETRI & BEBAS LIMPAHAN TEKS)
+       ========================================================================== */
+    .a4-preview-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .a4-sheet {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(226, 232, 240, 0.9);
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .a4-ornament-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      border: 3px solid #e11d48;
+      padding: 8px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .a4-inner-canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(225, 29, 72, 0.55);
+      padding: 16px 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(251, 113, 133, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 88% 90%, rgba(250, 204, 21, 0.35) 0%, transparent 48%),
+        linear-gradient(180deg, #fff1f2 0%, #ffffff 50%, #fef9c3 100%);
+    }
+
+    /* Hiasan bucu & gaya kotak ucapan mewah */
+    .card-corner-ornament {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .card-corner-tl { top: 8px; left: 8px; border-top: 2.5px solid currentColor; border-left: 2.5px solid currentColor; border-top-left-radius: 6px; }
+    .card-corner-tr { top: 8px; right: 8px; border-top: 2.5px solid currentColor; border-right: 2.5px solid currentColor; border-top-right-radius: 6px; }
+    .card-corner-bl { bottom: 8px; left: 8px; border-bottom: 2.5px solid currentColor; border-left: 2.5px solid currentColor; border-bottom-left-radius: 6px; }
+    .card-corner-br { bottom: 8px; right: 8px; border-bottom: 2.5px solid currentColor; border-right: 2.5px solid currentColor; border-bottom-right-radius: 6px; }
+
+    .card-wish-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(255,251,235,0.94) 100%);
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    /* Variasi Tema Mewah, Ceria & Hidup */
+    .theme-crimson .a4-ornament-frame {
+      border-color: #e11d48;
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, 0.35);
+    }
+    .theme-crimson .a4-inner-canvas {
+      border-color: rgba(225, 29, 72, 0.65);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(253, 164, 175, 0.90) 0%, transparent 48%),
+        radial-gradient(circle at 85% 90%, rgba(253, 224, 71, 0.80) 0%, transparent 50%),
+        linear-gradient(165deg, #ffe4e6 0%, #fff1f2 42%, #fef3c7 100%);
+    }
+    .theme-crimson .card-accent-text { color: #be123c; text-shadow: 0 1px 0 rgba(255,255,255,0.8); }
+    .theme-crimson .card-accent-bg { background: linear-gradient(90deg, #e11d48, #be123c); border-color: #fb7185; color: #ffffff; }
+    .theme-crimson .card-divider { background: linear-gradient(90deg, transparent, #e11d48, #f59e0b, #e11d48, transparent); }
+
+    .theme-royal-gold .a4-ornament-frame {
+      border-color: #d97706;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.4);
+    }
+    .theme-royal-gold .a4-inner-canvas {
+      border-color: rgba(217, 119, 6, 0.65);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(252, 211, 77, 0.95) 0%, transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(253, 186, 116, 0.85) 0%, transparent 50%),
+        linear-gradient(165deg, #fef3c7 0%, #fffbeb 45%, #ffedd5 100%);
+    }
+    .theme-royal-gold .card-accent-text { color: #b45309; text-shadow: 0 1px 0 rgba(255,255,255,0.8); }
+    .theme-royal-gold .card-accent-bg { background: linear-gradient(90deg, #d97706, #b45309); border-color: #fbbf24; color: #ffffff; }
+    .theme-royal-gold .card-divider { background: linear-gradient(90deg, transparent, #d97706, #f59e0b, #d97706, transparent); }
+
+    .theme-sapphire .a4-ornament-frame {
+      border-color: #2563eb;
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      box-shadow: inset 0 0 0 1.5px rgba(59, 130, 246, 0.35);
+    }
+    .theme-sapphire .a4-inner-canvas {
+      border-color: rgba(37, 99, 235, 0.65);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(147, 197, 253, 0.95) 0%, transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(125, 211, 252, 0.85) 0%, transparent 50%),
+        linear-gradient(165deg, #dbeafe 0%, #eff6ff 45%, #e0f2fe 100%);
+    }
+    .theme-sapphire .card-accent-text { color: #1d4ed8; text-shadow: 0 1px 0 rgba(255,255,255,0.8); }
+    .theme-sapphire .card-accent-bg { background: linear-gradient(90deg, #2563eb, #1d4ed8); border-color: #60a5fa; color: #ffffff; }
+    .theme-sapphire .card-divider { background: linear-gradient(90deg, transparent, #2563eb, #38bdf8, #2563eb, transparent); }
+
+    .theme-emerald .a4-ornament-frame {
+      border-color: #059669;
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.35);
+    }
+    .theme-emerald .a4-inner-canvas {
+      border-color: rgba(5, 150, 105, 0.65);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(110, 231, 183, 0.95) 0%, transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(253, 224, 71, 0.80) 0%, transparent 50%),
+        linear-gradient(165deg, #d1fae5 0%, #ecfdf5 45%, #fef9c3 100%);
+    }
+    .theme-emerald .card-accent-text { color: #047857; text-shadow: 0 1px 0 rgba(255,255,255,0.8); }
+    .theme-emerald .card-accent-bg { background: linear-gradient(90deg, #059669, #047857); border-color: #34d399; color: #ffffff; }
+    .theme-emerald .card-divider { background: linear-gradient(90deg, transparent, #059669, #eab308, #059669, transparent); }
+
+    /* Kawalan ketat supaya huruf tidak pernah keluar sempadan kad */
+    .safe-wrap {
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       CETAKAN A4 TEPAT (210MM X 297MM)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #printableA4Area,
+      #printableA4Area * {
+        visibility: visible !important;
+      }
+      #printableA4Area {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #ffffff !important;
+      }
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        max-width: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 12mm !important;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
-  <!-- Toast Notifikasi -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+<body class="min-h-screen bg-slate-100 text-slate-900 selection:bg-rose-600 selection:text-white">
 
-  <!-- Header Utama -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div id="headerLogoBox" class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm overflow-hidden">
-          🎂
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900">Kad Ucapan Hari Lahir Ahli</h1>
-            <span id="headerPdmBadge" class="badge bg-indigo-50 text-indigo-700 border border-indigo-200">PDM Taman Kenchana</span>
-          </div>
-          <p class="text-xs text-slate-500">Pengurusan rekod ahli, sambutan hari lahir, kalendar &amp; studio kad</p>
-        </div>
-      </div>
-
-      <!-- Navigasi Tab -->
-      <nav class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white">Dashboard</button>
-        <button type="button" onclick="switchView('members')" id="nav-members" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Senarai Ahli</button>
-        <button type="button" onclick="switchView('calendar')" id="nav-calendar" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Kalendar</button>
-        <button type="button" onclick="switchView('studio')" id="nav-studio" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Studio Kad</button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Bar Tindakan Data & Sandaran -->
-  <div class="bg-slate-50 border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium text-slate-700">
-          📥 Import CSV
-          <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" onchange="handleCsvUpload(event)" />
-        </label>
-        <button type="button" onclick="exportBackupJson()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium text-slate-700">
-          💾 Sandaran JSON
-        </button>
-        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium text-slate-700">
-          ♻️ Pulih JSON
-          <input type="file" id="jsonRestoreInput" accept=".json" class="hidden" onchange="handleJsonRestore(event)" />
-        </label>
-        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium text-slate-700">
-          🖼️ Muat Naik Logo
-          <input type="file" id="logoUploadInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
-        </label>
-      </div>
-      <div class="text-slate-500">
-        Jumlah Ahli: <strong id="totalMembersInline" class="text-slate-800">0</strong>
-      </div>
-    </div>
+  <!-- NOTIFIKASI TOAST MODEN -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-2xl bg-slate-900/95 backdrop-blur px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-2xl border border-slate-700">
+    <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="toastText">SISTEM SEDIA</span>
   </div>
 
-  <!-- Kandungan Utama -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- SEKSYEN 1: DASHBOARD -->
-    <section id="view-dashboard" class="view-section space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Jumlah Ahli</div>
-          <div id="statTotalMembers" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Rekod berdaftar dalam sistem</div>
+  <!-- ========================================================================
+       SKRIN LOG MASUK
+       ======================================================================== -->
+  <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-rose-100 via-slate-50 to-amber-50">
+    <div class="w-full max-w-md rounded-3xl bg-white/95 backdrop-blur p-7 sm:p-9 shadow-2xl border border-slate-200/80">
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="relative mb-3">
+          <img id="authLogo" src="https://placehold.co/80x80/be123c/ffffff?text=2027" alt="LOGO" onerror="this.src='https://placehold.co/80x80/be123c/ffffff?text=2027'" class="h-20 w-20 rounded-2xl object-cover shadow-lg border-2 border-rose-100 bg-white" />
+          <span class="absolute -bottom-2 -right-2 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-900 shadow uppercase">PORTAL</span>
         </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Hari Lahir Hari Ini</div>
-          <div id="statTodayBirthdays" class="text-3xl font-extrabold text-indigo-600 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Menyambut hari ini</div>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Sambutan Bulan Ini</div>
-          <div id="statMonthBirthdays" class="text-3xl font-extrabold text-emerald-600 mt-1">0</div>
-          <div id="statCurrentMonthLabel" class="text-xs text-slate-400 mt-1">Bulan semasa</div>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
-          <div class="text-xs font-semibold text-slate-500 uppercase">Kad Dihantar</div>
-          <div id="statCardsSent" class="text-3xl font-extrabold text-amber-600 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Jumlah rekod sejarah kad</div>
-        </div>
+        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight uppercase">PORTAL KAD HARI LAHIR</h1>
+        <p class="text-xs font-semibold text-slate-500 mt-1 uppercase">PENGURUSAN AHLI & STUDIO UCAPAN EKSLUSIF</p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Graf Bulanan -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Statistik Hari Lahir Mengikut Bulan</h2>
-              <p class="text-xs text-slate-500">Taburan ahli mengikut bulan kelahiran</p>
-            </div>
-            <span class="badge bg-slate-100 text-slate-700">12 Bulan</span>
-          </div>
-          <div id="monthlyChartContainer" class="grid grid-cols-6 sm:grid-cols-12 gap-2 items-end h-52 pt-6 border-b border-slate-100 pb-2"></div>
-        </div>
-
-        <!-- Bakal Menyambut Hari Lahir -->
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-          <h2 class="text-base font-bold text-slate-900 mb-1">Bakal Menyambut Hari Lahir</h2>
-          <p class="text-xs text-slate-500 mb-4">Senarai terdekat berdasarkan tarikh lahir</p>
-          <div id="upcomingListContainer" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-
-      <!-- Sambutan Bulan Ini -->
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Senarai Sambutan Bulan Ini</h2>
-            <p class="text-xs text-slate-500">Klik "Buat Kad" untuk terus ke Studio Kad</p>
-          </div>
-        </div>
-        <div id="monthCelebrantsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- SEKSYEN 2: SENARAI AHLI -->
-    <section id="view-members" class="view-section hidden space-y-6">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">Pengurusan Rekod Ahli</h2>
-            <p class="text-xs text-slate-500">Tambah, cari, sunting atau padam maklumat ahli termasuk PDM</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="memberSearchInput" oninput="renderMembersTable()" placeholder="Cari nama, NO KP, PDM..." class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm w-60" />
-            <button type="button" onclick="openMemberModal()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Tambah Ahli</button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
-                <th class="py-3 px-3">Nama Ahli</th>
-                <th class="py-3 px-3">NO KP</th>
-                <th class="py-3 px-3">PDM</th>
-                <th class="py-3 px-3">Tarikh Lahir</th>
-                <th class="py-3 px-3">Telefon</th>
-                <th class="py-3 px-3 text-right">Tindakan</th>
-              </tr>
-            </thead>
-            <tbody id="membersTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- SEKSYEN 3: KALENDAR TAHUNAN -->
-    <section id="view-calendar" class="view-section hidden space-y-6">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">Kalendar Hari Lahir Tahunan</h2>
-            <p class="text-xs text-slate-500">Pilih bulan untuk melihat ahli yang menyambut hari lahir</p>
-          </div>
-          <select id="calendarMonthSelect" onchange="renderCalendar()" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white">
-            <option value="1">Januari</option>
-            <option value="2">Februari</option>
-            <option value="3">Mac</option>
-            <option value="4">April</option>
-            <option value="5">Mei</option>
-            <option value="6">Jun</option>
-            <option value="7">Julai</option>
-            <option value="8">Ogos</option>
-            <option value="9">September</option>
-            <option value="10">Oktober</option>
-            <option value="11">November</option>
-            <option value="12">Disember</option>
+      <form id="authLoginForm" onsubmit="submitLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">PERANAN AKSES</label>
+          <select id="authRoleInput" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-900 uppercase focus:border-rose-600 focus:bg-white focus:outline-none">
+            <option value="PENTADBIR UTAMA">PENTADBIR UTAMA (ADMIN)</option>
+            <option value="PETUGAS KHAS">PETUGAS KHAS</option>
           </select>
         </div>
-        <div id="calendarMonthGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">NAMA PENGGUNA</label>
+          <input id="authUserInput" type="text" value="ADMIN" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-extrabold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">KATA LALUAN</label>
+          <input id="authPassInput" type="password" value="2027" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-extrabold text-slate-900 focus:border-rose-600 focus:outline-none" />
+        </div>
+        <button id="authSubmitBtn" type="button" onclick="submitLogin(event)" class="w-full rounded-xl bg-gradient-to-r from-rose-700 to-rose-600 hover:from-rose-800 hover:to-rose-700 text-white font-extrabold py-3 px-4 text-xs uppercase tracking-widest shadow-lg shadow-rose-600/25 transition cursor-pointer">
+          MASUK KE SISTEM
+        </button>
+      </form>
+    </div>
+  </section>
 
-    <!-- SEKSYEN 4: STUDIO KAD -->
-    <section id="view-studio" class="view-section hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Tetapan Kad -->
-        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
-          <h2 class="text-lg font-bold text-slate-900">Studio Kad Ucapan</h2>
+  <!-- ========================================================================
+       RUANG KERJA UTAMA (MENU KIRI MODEN + PAPARAN KANAN)
+       ======================================================================== -->
+  <div id="appWorkspace" class="hidden min-h-screen flex flex-col lg:flex-row">
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Ahli</label>
-            <select id="studioMemberSelect" onchange="handleStudioMemberChange()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tema Kad</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="selectCardTheme('royal')" class="px-3 py-2 rounded-lg text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-800">Biru Diraja</button>
-              <button type="button" onclick="selectCardTheme('emerald')" class="px-3 py-2 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800">Zamrud</button>
-              <button type="button" onclick="selectCardTheme('sunset')" class="px-3 py-2 rounded-lg text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800">Senja Emas</button>
+    <!-- MENU SISI KIRI (SIDEBAR ANGGUN) -->
+    <aside class="w-full lg:w-72 bg-slate-900 text-slate-100 flex flex-col justify-between shrink-0 border-b lg:border-b-0 lg:border-r border-slate-800">
+      <div class="p-5">
+        <!-- PENJENAMAAN & PROFIL -->
+        <div class="flex items-center justify-between gap-3 pb-5 border-b border-slate-800">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="sidebarLogo" src="https://placehold.co/52x52/be123c/ffffff?text=2027" alt="LOGO" onerror="this.src='https://placehold.co/52x52/be123c/ffffff?text=2027'" class="h-12 w-12 rounded-2xl object-cover border border-slate-700 bg-white shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold tracking-wide text-white truncate uppercase">KAD MESRA</span>
+                <span id="sidebarYearBadge" class="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">2027</span>
+              </div>
+              <p id="activeUserLabel" class="text-[11px] font-bold text-slate-400 truncate mt-0.5 uppercase">ADMIN • PENTADBIR</p>
             </div>
           </div>
+          <button type="button" onclick="logoutSystem()" title="KELUAR SISTEM" class="rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white px-2.5 py-2 text-[10px] font-extrabold uppercase transition cursor-pointer">
+            KELUAR
+          </button>
+        </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tajuk Ucapan</label>
-            <input type="text" id="cardHeadlineInput" oninput="renderCardPreview(); saveCardPrefs();" value="Selamat Hari Lahir!" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Templat Mesej</label>
-            <div class="flex flex-wrap gap-2 mb-2">
-              <button type="button" onclick="applyMessageTemplate('formal')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-medium">Rasmi</button>
-              <button type="button" onclick="applyMessageTemplate('mesra')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-medium">Mesra</button>
-              <button type="button" onclick="applyMessageTemplate('doa')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs font-medium">Doa &amp; Harapan</button>
-            </div>
-            <textarea id="cardMessageInput" rows="4" oninput="renderCardPreview()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Pengirim / Unit</label>
-            <input type="text" id="cardSenderInput" oninput="renderCardPreview(); saveCardPrefs();" value="Jawatankuasa PDM Taman Kenchana" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          </div>
-
-          <div class="flex flex-wrap gap-2 pt-2">
-            <button type="button" onclick="exportCardAsPng()" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
-              ⬇️ Muat Turun PNG
+        <!-- MENU NAVIGASI UTAMA SEBELAH KIRI -->
+        <div class="mt-6">
+          <p class="px-3 text-[10px] font-extrabold tracking-widest text-slate-500 uppercase mb-2.5">MENU NAVIGASI</p>
+          <nav class="space-y-1.5">
+            <button type="button" id="menu-dashboard" onclick="switchSection('dashboard')" class="w-full flex items-center justify-between rounded-xl px-3.5 py-3 text-xs font-extrabold uppercase bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-md shadow-rose-950/40 transition cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span>🏠</span>
+                <span>DASHBOARD</span>
+              </span>
+              <span class="rounded-full bg-white/20 px-2 py-0.5 text-[10px]">UTAMA</span>
             </button>
-            <button type="button" onclick="recordCardHistory()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
-              ✅ Tandakan Dihantar
+
+            <button type="button" id="menu-studio" onclick="switchSection('studio')" class="w-full flex items-center justify-between rounded-xl px-3.5 py-3 text-xs font-extrabold uppercase text-slate-300 hover:bg-slate-800/80 hover:text-white transition cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span>🎨</span>
+                <span>STUDIO KAD A4</span>
+              </span>
+              <span class="rounded-full bg-amber-400/20 text-amber-300 px-2 py-0.5 text-[10px]">CETAK</span>
+            </button>
+
+            <button type="button" id="menu-calendar" onclick="switchSection('calendar')" class="w-full flex items-center justify-between rounded-xl px-3.5 py-3 text-xs font-extrabold uppercase text-slate-300 hover:bg-slate-800/80 hover:text-white transition cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span>📅</span>
+                <span>KALENDAR</span>
+              </span>
+              <span id="badgeMonthNav" class="rounded-full bg-slate-800 text-slate-300 px-2 py-0.5 text-[10px]">BULAN</span>
+            </button>
+
+            <button type="button" id="menu-members" onclick="switchSection('members')" class="w-full flex items-center justify-between rounded-xl px-3.5 py-3 text-xs font-extrabold uppercase text-slate-300 hover:bg-slate-800/80 hover:text-white transition cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span>👥</span>
+                <span>SENARAI AHLI</span>
+              </span>
+              <span id="badgeMembersNav" class="rounded-full bg-slate-800 text-slate-300 px-2 py-0.5 text-[10px]">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- LENCANA STATUS RINGKAS -->
+        <div class="mt-6 rounded-2xl bg-slate-800/70 border border-slate-700/80 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">LENCANA PRESTASI</span>
+            <span id="sidebarMonthTag" class="rounded-full bg-rose-500/20 text-rose-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase">DISEMBER</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-slate-900/90 p-2.5 border border-slate-800">
+              <p id="sideStatToday" class="text-base font-extrabold text-rose-400">0</p>
+              <p class="text-[10px] font-bold text-slate-400 uppercase">HARI INI</p>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 p-2.5 border border-slate-800">
+              <p id="sideStatSent" class="text-base font-extrabold text-emerald-400">0</p>
+              <p class="text-[10px] font-bold text-slate-400 uppercase">DIHANTAR</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KAWALAN DATA & FAIL -->
+      <div class="p-5 border-t border-slate-800 bg-slate-950/40 space-y-2.5">
+        <p class="text-[10px] font-extrabold tracking-widest text-slate-500 uppercase">PENGURUSAN DATA & LOGO</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="triggerFilePicker('csvFileInput')" class="flex items-center justify-center gap-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-2.5 py-2 text-[10px] font-extrabold text-white uppercase cursor-pointer transition">
+            <span>📥 IMPORT CSV</span>
+          </button>
+          <input id="csvFileInput" type="file" accept=".csv,text/csv" onchange="importCsvFile(event)" class="hidden" />
+
+          <button type="button" onclick="triggerFilePicker('mainLogoFileInput')" class="flex items-center justify-center gap-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-2 text-[10px] font-extrabold text-slate-200 uppercase cursor-pointer transition">
+            <span>🏛️ LOGO UTAMA</span>
+          </button>
+          <input id="mainLogoFileInput" type="file" accept="image/*" onchange="uploadCustomLogo(event)" class="hidden" />
+
+          <button type="button" onclick="triggerFilePicker('senderLogoFileInput')" class="col-span-2 flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-[10px] font-extrabold text-amber-200 uppercase cursor-pointer transition">
+            <span>✍️ LOGO PENGHANTAR (BAWAH KAD)</span>
+          </button>
+          <input id="senderLogoFileInput" type="file" accept="image/*" onchange="uploadSenderLogo(event)" class="hidden" />
+
+          <button type="button" onclick="downloadBackupFile()" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-[10px] font-extrabold text-amber-300 uppercase cursor-pointer transition">
+            💾 SANDARAN
+          </button>
+          <button type="button" onclick="triggerFilePicker('restoreJsonFileInput')" class="flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-[10px] font-extrabold text-emerald-300 uppercase cursor-pointer transition">
+            <span>♻️ PULIH</span>
+          </button>
+          <input id="restoreJsonFileInput" type="file" accept=".json,application/json" onchange="restoreBackupFile(event)" class="hidden" />
+        </div>
+        <button type="button" onclick="resetSystemData()" class="w-full rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-900/60 px-3 py-2 text-[10px] font-extrabold text-rose-300 uppercase cursor-pointer transition">
+          KOSONGKAN SEMUA REKOD
+        </button>
+      </div>
+    </aside>
+
+    <!-- KANDUNGAN UTAMA SEBELAH KANAN -->
+    <main class="flex-1 p-5 sm:p-7 lg:p-9 min-w-0 space-y-7">
+
+      <!-- ====================================================================
+           1. PAPARAN DASHBOARD MODEN
+           ==================================================================== -->
+      <section id="section-dashboard" class="space-y-6">
+        <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-rose-950 p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[10px] font-extrabold tracking-widest text-amber-300 uppercase">
+              <span>✨ DASHBOARD EKSEKUTIF</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase">SAMBUTAN HARI LAHIR AHLI</h2>
+            <p class="text-xs font-medium text-slate-300 uppercase">PANTAU HARI LAHIR TERDEKAT, URUS KATEGORI AHLI & HASILKAN KAD A4 YANG ANGGUN.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="openMemberModal()" class="rounded-xl bg-white text-slate-900 hover:bg-slate-100 px-4 py-2.5 text-xs font-extrabold uppercase shadow cursor-pointer transition">
+              + TAMBAH AHLI
+            </button>
+            <button type="button" onclick="switchSection('studio')" class="rounded-xl bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 text-xs font-extrabold uppercase shadow-lg shadow-rose-600/30 cursor-pointer transition">
+              🎨 BUKA STUDIO KAD
             </button>
           </div>
         </div>
 
-        <!-- Pratonton Kad -->
-        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col items-center justify-center">
-          <div id="cardPreviewBox" class="w-full max-w-lg rounded-3xl p-8 text-white shadow-xl transition-all bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-500 space-y-5">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div id="cardLogoSlot" class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-xl font-bold overflow-hidden">
-                  🎂
-                </div>
-                <div>
-                  <div class="text-xs uppercase tracking-wider text-white/80 font-semibold">Kad Ucapan Rasmi</div>
-                  <div id="cardPdmLabel" class="text-sm font-bold text-white">PDM: PDM Taman Kenchana</div>
+        <!-- 4 KAD METRIK UTAMA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold text-slate-500 uppercase">JUMLAH AHLI</p>
+              <p id="dashTotalMembers" class="text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
+              <span class="inline-block mt-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-600 uppercase">REKOD AKTIF</span>
+            </div>
+            <div class="h-12 w-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">👥</div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold text-slate-500 uppercase">HARI LAHIR HARI INI</p>
+              <p id="dashTodayCount" class="text-3xl font-extrabold text-rose-600 mt-1.5">0</p>
+              <span class="inline-block mt-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-extrabold text-rose-700 uppercase">KEUTAMAAN</span>
+            </div>
+            <div class="h-12 w-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">🎂</div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold text-slate-500 uppercase">SAMBUTAN BULAN INI</p>
+              <p id="dashMonthCount" class="text-3xl font-extrabold text-amber-600 mt-1.5">0</p>
+              <span id="dashMonthBadge" class="inline-block mt-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 uppercase">BULAN INI</span>
+            </div>
+            <div class="h-12 w-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">🗓️</div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold text-slate-500 uppercase">KAD TELAH DIHANTAR</p>
+              <p id="dashSentCount" class="text-3xl font-extrabold text-emerald-600 mt-1.5">0</p>
+              <span class="inline-block mt-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 uppercase">SELESAI</span>
+            </div>
+            <div class="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">✅</div>
+          </div>
+        </div>
+
+        <!-- LENCANA KATEGORI AHLI (G, W, Y, P & BUKAN AHLI / TIADA) -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold tracking-wider text-slate-700 uppercase">LENCANA KATEGORI (KLIK UNTUK LIHAT SENARAI)</h3>
+            <span class="text-[11px] font-bold text-slate-400 uppercase">4 SAYAP & BUKAN AHLI</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            <button type="button" onclick="openCategoryMembers('G')" class="group text-left rounded-2xl bg-white hover:border-slate-400 p-5 border border-slate-200 shadow-sm transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 py-1 text-[10px] font-extrabold uppercase">
+                  <span>🏛️</span>
+                  <span>LENCANA G</span>
+                </span>
+                <span class="text-xs font-extrabold text-slate-400 group-hover:text-slate-900 transition">LIHAT →</span>
+              </div>
+              <p class="text-xs font-extrabold text-slate-600 mt-3 uppercase">G — CAWANGAN</p>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1"><span id="badgeCountG">0</span> <span class="text-xs font-bold text-slate-400 uppercase">ORANG</span></p>
+            </button>
+
+            <button type="button" onclick="openCategoryMembers('W')" class="group text-left rounded-2xl bg-white hover:border-rose-400 p-5 border border-slate-200 shadow-sm transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 text-white px-3 py-1 text-[10px] font-extrabold uppercase">
+                  <span>🌺</span>
+                  <span>LENCANA W</span>
+                </span>
+                <span class="text-xs font-extrabold text-slate-400 group-hover:text-rose-600 transition">LIHAT →</span>
+              </div>
+              <p class="text-xs font-extrabold text-rose-700 mt-3 uppercase">W — WANITA</p>
+              <p class="text-2xl font-extrabold text-rose-700 mt-1"><span id="badgeCountW">0</span> <span class="text-xs font-bold text-rose-400 uppercase">ORANG</span></p>
+            </button>
+
+            <button type="button" onclick="openCategoryMembers('Y')" class="group text-left rounded-2xl bg-white hover:border-blue-400 p-5 border border-slate-200 shadow-sm transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 text-white px-3 py-1 text-[10px] font-extrabold uppercase">
+                  <span>⚡</span>
+                  <span>LENCANA Y</span>
+                </span>
+                <span class="text-xs font-extrabold text-slate-400 group-hover:text-blue-600 transition">LIHAT →</span>
+              </div>
+              <p class="text-xs font-extrabold text-blue-700 mt-3 uppercase">Y — PEMUDA</p>
+              <p class="text-2xl font-extrabold text-blue-700 mt-1"><span id="badgeCountY">0</span> <span class="text-xs font-bold text-blue-400 uppercase">ORANG</span></p>
+            </button>
+
+            <button type="button" onclick="openCategoryMembers('P')" class="group text-left rounded-2xl bg-white hover:border-pink-400 p-5 border border-slate-200 shadow-sm transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-pink-600 text-white px-3 py-1 text-[10px] font-extrabold uppercase">
+                  <span>🌸</span>
+                  <span>LENCANA P</span>
+                </span>
+                <span class="text-xs font-extrabold text-slate-400 group-hover:text-pink-600 transition">LIHAT →</span>
+              </div>
+              <p class="text-xs font-extrabold text-pink-700 mt-3 uppercase">P — PUTERI</p>
+              <p class="text-2xl font-extrabold text-pink-700 mt-1"><span id="badgeCountP">0</span> <span class="text-xs font-bold text-pink-400 uppercase">ORANG</span></p>
+            </button>
+
+            <button type="button" onclick="openCategoryMembers('BUKAN AHLI / TIADA')" class="group text-left rounded-2xl bg-white hover:border-amber-400 p-5 border border-slate-200 shadow-sm transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-600 text-white px-3 py-1 text-[10px] font-extrabold uppercase">
+                  <span>🤝</span>
+                  <span>UMUM</span>
+                </span>
+                <span class="text-xs font-extrabold text-slate-400 group-hover:text-amber-600 transition">LIHAT →</span>
+              </div>
+              <p class="text-xs font-extrabold text-amber-800 mt-3 uppercase">BUKAN AHLI / TIADA</p>
+              <p class="text-2xl font-extrabold text-amber-700 mt-1"><span id="badgeCountNonMember">0</span> <span class="text-xs font-bold text-amber-500 uppercase">ORANG</span></p>
+            </button>
+          </div>
+        </div>
+
+        <!-- SENARAI HARI INI & BULAN INI -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-extrabold text-slate-900 uppercase">🎂 HARI LAHIR HARI INI</h3>
+              <span class="rounded-full bg-rose-100 text-rose-700 px-3 py-1 text-[10px] font-extrabold uppercase">UTAMA</span>
+            </div>
+            <div id="dashTodayList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-extrabold text-slate-900 uppercase">🌟 SAMBUTAN BULAN INI</h3>
+              <button type="button" onclick="switchSection('calendar')" class="text-xs font-extrabold text-rose-600 hover:underline uppercase cursor-pointer">
+                KALENDAR PENUH →
+              </button>
+            </div>
+            <div id="dashMonthList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           2. STUDIO KAD UCAPAN A4 (ANGGUN, BERSIH & TERKAWAL)
+           ==================================================================== -->
+      <section id="section-studio" class="hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 uppercase">STUDIO KAD UCAPAN A4</h2>
+            <p class="text-xs font-semibold text-slate-500 uppercase">MUAT TURUN KAD PNG, HANTAR WHATSAPP (KOSONG / TEKS) & CETAKAN A4.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="downloadCardPng()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 text-xs font-extrabold uppercase shadow cursor-pointer transition">
+              🖼️ MUAT TURUN PNG
+            </button>
+            <button type="button" onclick="openWhatsAppEmpty()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2.5 text-xs font-extrabold uppercase shadow cursor-pointer transition">
+              📲 WASAP KOSONG (PNG)
+            </button>
+            <button type="button" onclick="openWhatsAppTextOnly()" class="rounded-xl bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2.5 text-xs font-extrabold uppercase shadow cursor-pointer transition">
+              💬 WASAP TEKS SAHAJA
+            </button>
+            <button type="button" onclick="markCardSent()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2.5 text-xs font-extrabold uppercase shadow cursor-pointer transition">
+              ✅ REKOD DIHANTAR
+            </button>
+            <button type="button" onclick="window.print()" class="rounded-xl bg-rose-700 hover:bg-rose-800 text-white px-4 py-2.5 text-xs font-extrabold uppercase shadow-lg shadow-rose-700/25 cursor-pointer transition">
+              🖨️ CETAK A4
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+          <!-- PANEL PENYUNTINGAN SEBELAH KIRI -->
+          <div class="xl:col-span-5 rounded-3xl bg-white p-6 border border-slate-200 shadow-sm space-y-3.5">
+            <div class="pb-2.5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-xs font-extrabold tracking-wider text-slate-800 uppercase">TETAPAN KANDUNGAN KAD</h3>
+              <button type="button" onclick="triggerFilePicker('senderLogoFileInput')" class="rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 text-[10px] font-extrabold text-amber-800 uppercase cursor-pointer">
+                + LOGO PENGHANTAR
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">PILIH REKOD AHLI / PENERIMA</label>
+              <select id="studioMemberDropdown" onchange="onSelectStudioMember()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none"></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TEMA WARNA KAD</label>
+                <select id="inputCardTheme" onchange="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-900 uppercase focus:border-rose-600 focus:outline-none">
+                  <option value="crimson">MERAH DELIMA</option>
+                  <option value="royal-gold">EMAS DIRAJA</option>
+                  <option value="sapphire">NILAM MODEN</option>
+                  <option value="emerald">ZAMRUD EKSKLUSIF</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NO. WHATSAPP</label>
+                <input id="inputCardPhone" type="text" oninput="updateStudioDraft()" placeholder="0123456789" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NO. AHLI</label>
+                <input id="inputCardMemberNo" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA PENERIMA</label>
+                <input id="inputCardName" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">KATEGORI</label>
+                <input id="inputCardCat" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TARIKH LAHIR</label>
+                <input id="inputCardDob" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">UMUR</label>
+                <input id="inputCardAge" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TAHUN</label>
+                <input id="inputCardYear" type="text" oninput="updateStudioDraft()" placeholder="2027" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA CAWANGAN</label>
+                <input id="inputCardCawangan" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA BAHAGIAN</label>
+                <input id="inputCardBahagian" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA PDM</label>
+              <input id="inputCardPdm" type="text" value="PDM TAMAN KENCHANA" oninput="updateStudioDraft()" placeholder="PDM TAMAN KENCHANA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TAJUK KAD</label>
+                <input id="inputCardHeadline" type="text" oninput="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TEMPLAT UCAPAN PANTAS</label>
+                <select id="presetWishSelect" onchange="applyQuickWish()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-900 uppercase focus:border-rose-600 focus:outline-none">
+                  <option value="">PILIH TEMPLAT UCAPAN...</option>
+                  <option value="SANAH HELWAH. SEIRING BERTAMBAHNYA USIA, SEMOGA ALLAH SWT SENTIASA MEMELUK LANGKAHMU DENGAN RAHMAT, MELAPANGKAN REZEKI SERTA MENGURNIAKAN KETENANGAN HATI YANG ABADI.">LUNAK & DOA MENDALAM</option>
+                  <option value="SELAMAT HARI LAHIR. SETIAP PERTAMBAHAN USIA ADALAH ANUGERAH TERINDAH; SEMOGA HIDUPMU SENTIASA MEKAR DENGAN KEBAHAGIAAN, KESIHATAN YANG AFIAT DAN KASIH SAYANG KELUARGA TERCINTA.">KASIH & KEBAHAGIAAN</option>
+                  <option value="SELAMAT MENYAMBUT HARI KELAHIRAN. TERIMA KASIH KERANA MENJADI INSAN YANG BERJASA DAN BERJIWA MURNI. SEMOGA SEGALA KEBAIKANMU DIBALAS NIKMAT BERGANDA DUNIA DAN AKHIRAT.">PENGHARGAAN & INSPIRASI</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TEKS UCAPAN</label>
+              <textarea id="inputCardWish" rows="3" oninput="updateStudioDraft()" onchange="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA PENGHANTAR</label>
+              <input id="inputCardSender" type="text" oninput="updateStudioDraft()" onchange="updateStudioDraft()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- PRATONTON KAD A4 DI SEBELAH KANAN -->
+          <div id="printableA4Area" class="xl:col-span-7 a4-preview-stage">
+            <div id="a4ThemeWrapper" class="a4-sheet theme-crimson">
+              <div class="a4-ornament-frame">
+                <div class="a4-inner-canvas">
+                  <!-- HIASAN BUCU KLASIK -->
+                  <span class="card-corner-ornament card-corner-tl card-accent-text" aria-hidden="true"></span>
+                  <span class="card-corner-ornament card-corner-tr card-accent-text" aria-hidden="true"></span>
+                  <span class="card-corner-ornament card-corner-bl card-accent-text" aria-hidden="true"></span>
+                  <span class="card-corner-ornament card-corner-br card-accent-text" aria-hidden="true"></span>
+
+                  <!-- BAHAGIAN ATAS KAD: LOGO UTAMA & LENCANA SAMBUTAN -->
+                  <div class="w-full flex flex-col items-center gap-2 shrink-0 pt-0.5">
+                    <div class="flex items-center justify-center gap-3">
+                      <span class="text-base sm:text-lg select-none" aria-hidden="true">✨</span>
+                      <div class="p-1 rounded-2xl bg-gradient-to-tr from-amber-300 via-white to-rose-300 shadow-md">
+                        <img id="previewCardLogo" src="https://placehold.co/88x88/be123c/ffffff?text=LOGO" alt="LOGO UTAMA" onerror="this.src='https://placehold.co/88x88/be123c/ffffff?text=LOGO'" class="h-14 w-14 sm:h-16 sm:w-16 rounded-xl object-cover bg-white" />
+                      </div>
+                      <span class="text-base sm:text-lg select-none" aria-hidden="true">🎉</span>
+                    </div>
+                    <span id="previewCardBanner" class="rounded-full border px-4 py-1 text-[9px] sm:text-[10px] font-extrabold tracking-widest uppercase card-accent-bg leading-tight shadow-sm">
+                      🎂 SAMBUTAN HARI LAHIR ISTIMEWA • TAHUN <span id="previewBannerYear">2027</span> 🎈
+                    </span>
+                  </div>
+
+                  <!-- BAHAGIAN TENGAH KAD: TAJUK, NAMA PENERIMA, INFO & UCAPAN -->
+                  <div class="w-full flex flex-col items-center justify-center gap-2.5 my-auto py-1.5 min-h-0">
+                    <div class="space-y-1">
+                      <p class="text-[8.5px] font-extrabold tracking-[0.25em] text-amber-700 uppercase">✦ BINGKISAN DOA & INGATAN TULUS ✦</p>
+                      <h3 id="previewCardHeadline" class="font-card-display text-xl sm:text-2xl font-extrabold tracking-wider uppercase card-accent-text safe-wrap leading-tight">
+                        SELAMAT HARI LAHIR
+                      </h3>
+                    </div>
+                    <div class="w-36 h-0.5 rounded-full card-divider shrink-0"></div>
+
+                    <div class="space-y-1 max-w-md w-full bg-white/75 rounded-xl px-3.5 py-2 border border-white shadow-2xs">
+                      <p class="text-[8px] sm:text-[8.5px] font-extrabold tracking-widest text-slate-400 uppercase leading-none">KEPADA INSAN YANG DIRAIKAN</p>
+                      <p id="previewCardName" class="text-base sm:text-xl font-extrabold text-slate-900 uppercase leading-snug safe-wrap">
+                        NAMA PENERIMA
+                      </p>
+                      <p class="text-[9.5px] sm:text-[10.5px] font-extrabold text-slate-700 uppercase safe-wrap leading-snug">
+                        LAHIR: <span id="previewCardDob">TIADA</span> • UMUR: <span id="previewCardAge">TIADA</span> • TAHUN: <span id="previewCardYear">2027</span>
+                      </p>
+                    </div>
+
+                    <!-- KOTAK MAKLUMAT LENGKAP AHLI / BUKAN AHLI DALAM KAD -->
+                    <div class="w-full max-w-md rounded-2xl bg-white/95 border border-rose-200/90 shadow-sm px-4 py-2.5 text-left">
+                      <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[9.5px] sm:text-[10.5px] font-extrabold uppercase leading-snug">
+                        <div class="safe-wrap">
+                          <span class="text-slate-400">NO. AHLI:</span>
+                          <span id="previewCardMemberNo" class="text-slate-900 ml-0.5">TIADA</span>
+                        </div>
+                        <div class="safe-wrap">
+                          <span class="text-slate-400">KATEGORI:</span>
+                          <span id="previewCardCat" class="card-accent-text ml-0.5">TIADA</span>
+                        </div>
+                        <div class="safe-wrap">
+                          <span class="text-slate-400">CAWANGAN:</span>
+                          <span id="previewCardCawangan" class="text-slate-800 ml-0.5">TIADA</span>
+                        </div>
+                        <div class="safe-wrap">
+                          <span class="text-slate-400">BAHAGIAN:</span>
+                          <span id="previewCardBahagian" class="text-slate-800 ml-0.5">TIADA</span>
+                        </div>
+                        <div class="col-span-2 safe-wrap border-t border-slate-100 pt-1">
+                          <span class="text-slate-400">PDM:</span>
+                          <span id="previewCardPdm" class="card-accent-text ml-0.5">PDM TAMAN KENCHANA</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- KOTAK UCAPAN BERMUTU & MENYENTUH HATI -->
+                    <div class="w-full max-w-md rounded-2xl card-wish-box border border-amber-300/80 px-4 py-3">
+                      <p class="text-[8px] font-extrabold tracking-[0.2em] text-amber-700 uppercase mb-1">❝ DOA & HARAPAN KAMI ❞</p>
+                      <p id="previewCardWish" class="text-[10px] sm:text-[11px] font-bold leading-relaxed text-slate-800 uppercase safe-wrap">
+                        SANAH HELWAH. SEIRING BERTAMBAHNYA USIA, SEMOGA ALLAH SWT SENTIASA MEMELUK LANGKAHMU DENGAN RAHMAT, MELAPANGKAN REZEKI SERTA MENGURNIAKAN KETENANGAN HATI YANG ABADI.
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- BAHAGIAN BAWAH KAD: NAMA PENGHANTAR & LOGO PENGHANTAR -->
+                  <div class="w-full border-t border-amber-300/70 pt-2 flex items-center justify-between gap-3 shrink-0">
+                    <div class="text-left min-w-0 flex-1">
+                      <p class="text-[8px] font-extrabold tracking-widest text-amber-800 uppercase leading-none">INGATAN TULUS DARIPADA</p>
+                      <p id="previewCardSender" class="text-[11px] sm:text-xs font-extrabold text-slate-900 uppercase leading-snug safe-wrap mt-0.5">
+                        KETUA CAWANGAN & JAWATANKUASA
+                      </p>
+                      <p class="text-[8px] font-bold text-slate-500 uppercase mt-0.5">SEMOGA SENTIASA DALAM LINDUNGAN & KASIH SAYANG-NYA 💐</p>
+                    </div>
+                    <img id="previewSenderLogo" src="https://placehold.co/48x48/1e293b/ffffff?text=KETUA" alt="LOGO PENGHANTAR" onerror="this.src='https://placehold.co/48x48/1e293b/ffffff?text=KETUA'" class="h-11 w-11 sm:h-12 sm:w-12 rounded-xl object-cover border-2 border-amber-200 shadow-xs bg-white shrink-0" />
+                  </div>
                 </div>
               </div>
-              <span id="cardPdmBadge" class="badge bg-white/20 text-white border border-white/30">PDM Taman Kenchana</span>
-            </div>
-
-            <div class="pt-2">
-              <h3 id="previewHeadline" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Hari Lahir!</h3>
-              <p id="previewMemberName" class="text-xl font-bold text-amber-200 mt-1">Nama Ahli</p>
-              <p id="previewMemberMeta" class="text-xs text-white/85 mt-1">Tarikh Lahir: - | Umur: -</p>
-            </div>
-
-            <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-4 border border-white/20">
-              <p id="previewMessage" class="text-sm leading-relaxed whitespace-pre-line text-white"></p>
-            </div>
-
-            <div class="flex items-center justify-between text-xs text-white/90 pt-1">
-              <span id="previewSender">Jawatankuasa PDM Taman Kenchana</span>
-              <span id="previewDateToday"></span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <!-- Modal Tambah / Sunting Ahli -->
-  <div id="memberModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="memberModalTitle" class="text-lg font-bold text-slate-900">Tambah Ahli</h3>
-        <button type="button" onclick="closeMemberModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      <!-- ====================================================================
+           3. PAPARAN KALENDAR 12 BULAN & BULANAN (TAHUN AUTOMATIK)
+           ==================================================================== -->
+      <section id="section-calendar" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 id="calSectionHeading" class="text-2xl font-extrabold text-slate-900 uppercase">KALENDAR SAMBUTAN HARI LAHIR • TAHUN 2027</h2>
+            <p class="text-xs font-semibold text-slate-500 uppercase">PILIH ATAU GERAKKAN TAHUN (2026, 2027, 2028 & SETERUSNYA) — KLIK BULAN ATAU TARIKH.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-2 py-1">
+              <button type="button" onclick="stepCalendarYear(-1)" title="TAHUN SEBELUMNYA" class="rounded-lg hover:bg-slate-100 px-2 py-1 text-xs font-extrabold text-slate-700 cursor-pointer">
+                -
+              </button>
+              <select id="calYearSelect" onchange="onSelectCalendarYear(this.value)" class="bg-transparent text-xs font-extrabold text-rose-700 uppercase focus:outline-none cursor-pointer px-1">
+              </select>
+              <button type="button" onclick="stepCalendarYear(1)" title="TAHUN SETERUSNYA" class="rounded-lg hover:bg-slate-100 px-2 py-1 text-xs font-extrabold text-slate-700 cursor-pointer">
+                +
+              </button>
+            </div>
+            <button type="button" id="calTabYear" onclick="setCalMode('YEAR')" class="rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-extrabold uppercase cursor-pointer">
+              12 BULAN
+            </button>
+            <button type="button" id="calTabMonth" onclick="setCalMode('MONTH')" class="rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 text-xs font-extrabold uppercase cursor-pointer">
+              KALENDAR BULANAN
+            </button>
+          </div>
+        </div>
+
+        <div id="calYearGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+        <div id="calMonthBox" class="hidden rounded-3xl bg-white p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepCalMonth(-1)" class="rounded-xl border border-slate-300 hover:bg-slate-50 px-3 py-1.5 text-xs font-extrabold uppercase cursor-pointer">
+                ← SBLM
+              </button>
+              <h3 id="calActiveMonthLabel" class="text-base font-extrabold text-slate-900 uppercase px-2">BULAN</h3>
+              <button type="button" onclick="stepCalMonth(1)" class="rounded-xl border border-slate-300 hover:bg-slate-50 px-3 py-1.5 text-xs font-extrabold uppercase cursor-pointer">
+                SLPS →
+              </button>
+            </div>
+            <button type="button" id="btnResetCalDay" onclick="resetCalDaySelection()" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-1.5 text-xs font-extrabold text-rose-700 uppercase cursor-pointer">
+              PAPAR SEMUA BULAN INI
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2 text-center text-[10px] font-extrabold text-slate-500 uppercase">
+            <div>AHAD</div><div>ISNIN</div><div>SELASA</div><div>RABU</div><div>KHAMIS</div><div>JUMAAT</div><div>SABTU</div>
+          </div>
+          <div id="calDaysGrid" class="grid grid-cols-7 gap-2"></div>
+
+          <div class="pt-4 border-t border-slate-200">
+            <h4 id="calSelectedTitle" class="text-xs font-extrabold text-slate-800 uppercase mb-3">SENARAI PENERIMA</h4>
+            <div id="calMembersList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4. PAPARAN DIREKTORI SENARAI AHLI
+           ==================================================================== -->
+      <section id="section-members" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 uppercase">DIREKTORI SENARAI AHLI</h2>
+            <p class="text-xs font-semibold text-slate-500 uppercase">CARIAN PANTAS, PENAPIS KATEGORI & PENGURUSAN REKOD.</p>
+          </div>
+          <button type="button" onclick="openMemberModal()" class="rounded-xl bg-rose-700 hover:bg-rose-800 text-white px-4 py-2.5 text-xs font-extrabold uppercase shadow cursor-pointer">
+            + TAMBAH REKOD
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3">
+          <input id="memberSearchInput" type="text" oninput="renderMembersTable()" placeholder="CARI NAMA, NO. AHLI, CAWANGAN ATAU BAHAGIAN..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold text-slate-900 uppercase focus:border-rose-600 focus:outline-none" />
+          <select id="memberCategoryFilter" onchange="renderMembersTable()" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-900 uppercase focus:border-rose-600 focus:outline-none">
+            <option value="ALL">SEMUA KATEGORI</option>
+            <option value="G">G — CAWANGAN</option>
+            <option value="W">W — WANITA</option>
+            <option value="Y">Y — PEMUDA</option>
+            <option value="P">P — PUTERI</option>
+            <option value="BUKAN AHLI / TIADA">BUKAN AHLI / TIADA</option>
+          </select>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold text-slate-600 uppercase">
+                  <th class="py-3.5 px-4">NO. AHLI</th>
+                  <th class="py-3.5 px-4">NAMA PENERIMA</th>
+                  <th class="py-3.5 px-4">KATEGORI</th>
+                  <th class="py-3.5 px-4">LAHIR, UMUR & TAHUN</th>
+                  <th class="py-3.5 px-4">CAWANGAN & BAHAGIAN</th>
+                  <th class="py-3.5 px-4">STATUS</th>
+                  <th class="py-3.5 px-4 text-right">TINDAKAN</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody" class="divide-y divide-slate-100 text-xs font-bold text-slate-800 uppercase"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL TAMBAH / KEMAS KINI AHLI
+       ======================================================================== -->
+  <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-extrabold text-slate-900 uppercase">REKOD AHLI / PENERIMA</h3>
+        <button type="button" onclick="closeMemberModal()" class="rounded-lg px-2.5 py-1 text-xs font-extrabold text-slate-500 hover:bg-slate-100 hover:text-slate-900 uppercase cursor-pointer">
+          TUTUP ✕
+        </button>
       </div>
-      <form id="memberForm" onsubmit="handleMemberFormSubmit(event)" class="space-y-3">
-        <input type="hidden" id="editMemberId" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penuh *</label>
-          <input type="text" id="memberNameInput" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+
+      <form onsubmit="saveMemberModal(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NO. AHLI (KOSONG = BUKAN AHLI / TIADA)</label>
+            <input id="modalMemberNo" type="text" placeholder="CONTOH: 001234 / TIADA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">KATEGORI</label>
+            <select id="modalMemberCat" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-900 uppercase">
+              <option value="G">G — CAWANGAN</option>
+              <option value="W">W — WANITA</option>
+              <option value="Y">Y — PEMUDA</option>
+              <option value="P">P — PUTERI</option>
+              <option value="BUKAN AHLI / TIADA">BUKAN AHLI / TIADA</option>
+            </select>
+          </div>
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">NO KP</label>
-          <input type="text" id="memberIcInput" oninput="autoFillBirthFromIcInput()" placeholder="Contoh: 850412-14-5678" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA PENUH</label>
+          <input id="modalMemberName" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase" />
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TARIKH LAHIR (DD/MM/YYYY)</label>
+            <input id="modalMemberDob" type="text" placeholder="15/08/1990" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NO. WHATSAPP</label>
+            <input id="modalMemberPhone" type="text" placeholder="0123456789" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA CAWANGAN</label>
+            <input id="modalMemberCawangan" type="text" placeholder="KOSONG = TIADA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA BAHAGIAN</label>
+            <input id="modalMemberBahagian" type="text" placeholder="KOSONG = TIADA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase" />
+          </div>
+        </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">PDM</label>
-          <input type="text" id="memberPdmInput" value="PDM Taman Kenchana" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA PDM</label>
+          <input id="modalMemberPdm" type="text" value="PDM TAMAN KENCHANA" placeholder="PDM TAMAN KENCHANA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900 uppercase" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Lahir *</label>
-          <input type="text" id="memberBirthInput" required placeholder="YYYY-MM-DD atau DD/MM/YYYY" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">No. Telefon</label>
-          <input type="text" id="memberPhoneInput" placeholder="01X-XXXXXXX" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeMemberModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Simpan</button>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeMemberModal()" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-extrabold text-slate-700 uppercase cursor-pointer">
+            BATAL
+          </button>
+          <button type="submit" class="rounded-xl bg-rose-700 hover:bg-rose-800 text-white px-5 py-2 text-xs font-extrabold uppercase shadow cursor-pointer">
+            SIMPAN REKOD
+          </button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    // Kunci penyimpanan tempatan (localStorage)
-    const STORAGE_KEYS = {
-      MEMBERS: 'pdm_bday_members_v1',
-      HISTORY: 'pdm_bday_history_v1',
-      CARD_PREF: 'pdm_bday_card_pref_v1',
-      LOGO: 'pdm_bday_logo_v1'
-    };
+  <!-- ========================================================================
+       PENYEGERAKAN AWAN FIREBASE (AKTIF AUTOMATIK JIKA DIKONFIGURASI)
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const MONTH_NAMES_MS = [
-      'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
-      'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
-    ];
-
-    const MESSAGE_TEMPLATES = {
-      formal: 'Semoga dipanjangkan umur, dimurahkan rezeki, dikurniakan kesihatan yang baik serta dipermudahkan segala urusan pada tahun ini.',
-      mesra: 'Selamat menyambut hari lahir! Semoga tahun ini membawa lebih banyak kebahagiaan, kejayaan dan keceriaan buat anda sekeluarga.',
-      doa: 'Barakallahu fi umrik. Semoga sentiasa berada dalam lindungan dan rahmat-Nya serta terus maju jaya dalam setiap langkah.'
-    };
-
-    const THEMES = {
-      royal: 'from-indigo-700 via-indigo-600 to-blue-500',
-      emerald: 'from-emerald-700 via-emerald-600 to-teal-500',
-      sunset: 'from-amber-600 via-orange-500 to-rose-500'
-    };
-
-    const state = {
-      members: [],
-      history: [],
-      selectedMemberId: '',
-      selectedTheme: 'royal',
-      logoDataUrl: ''
-    };
-
-    // Paparkan notifikasi toast mesra pengguna
-    function showToast(message) {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = 'toast-enter bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700';
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.remove();
-      }, 3500);
-    }
-
-    // Semak kesahihan tarikh kalendar (tahun, bulan, hari)
-    function isValidCalendarYMD(year, month, day) {
-      if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
-      if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return false;
-      const dt = new Date(Date.UTC(year, month - 1, day));
-      return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
-    }
-
-    // Tukar tahun 2 digit kepada 4 digit secara munasabah
-    function normalizeTwoDigitYear(yy) {
-      const n = parseInt(String(yy || '').trim(), 10);
-      if (Number.isNaN(n)) return 2000;
-      const currentYY = new Date().getFullYear() % 100;
-      return n <= currentYY + 5 ? 2000 + n : 1900 + n;
-    }
-
-    // Huraikan tarikh lahir daripada pelbagai format teks atau nombor siri Excel
-    function parseBirthParts(isoDate) {
-      if (isoDate === null || isoDate === undefined) return null;
-      const rawStr = String(isoDate).trim();
-      if (!rawStr) return null;
-
-      if (/^\d{4,5}$/.test(rawStr)) {
-        const serial = parseInt(rawStr, 10);
-        if (serial > 1000 && serial < 60000) {
-          const excelEpoch = Date.UTC(1899, 11, 30);
-          const dt = new Date(excelEpoch + serial * 86400000);
-          const y = dt.getUTCFullYear();
-          const m = dt.getUTCMonth() + 1;
-          const d = dt.getUTCDate();
-          if (isValidCalendarYMD(y, m, d)) {
-            return { year: y, month: m, day: d };
+    window.cloudSync = {
+      ready: false,
+      db: null,
+      appId: "portal-kad-2027",
+      async boot() {
+        try {
+          if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+          const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          const app = initializeApp(cfg);
+          const auth = getAuth(app);
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
           }
+          this.db = getFirestore(app);
+          this.appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "portal-kad-2027";
+          this.ready = true;
+          await this.pull();
+        } catch (err) {
+          console.warn("MOD PENYIMPANAN TEMPATAN AKTIF:", err);
+        }
+      },
+      docRef() {
+        if (!this.ready || !this.db) return null;
+        return doc(this.db, "artifacts", this.appId, "public", "data", "kad_2027_state");
+      },
+      async push(payloadObj) {
+        try {
+          const ref = this.docRef();
+          if (!ref) return;
+          await setDoc(ref, { data: JSON.stringify(payloadObj), updatedAt: Date.now() });
+        } catch (err) {
+          console.warn("RALAT PUSH FIREBASE:", err);
+        }
+      },
+      async pull() {
+        try {
+          const ref = this.docRef();
+          if (!ref) return;
+          const snap = await getDoc(ref);
+          if (snap.exists() && snap.data()?.data) {
+            const parsed = JSON.parse(snap.data().data);
+            if (typeof window.hydrateState === "function") {
+              window.hydrateState(parsed);
+            }
+          }
+        } catch (err) {
+          console.warn("RALAT PULL FIREBASE:", err);
         }
       }
+    };
 
-      const isoMatch = rawStr.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
-      if (isoMatch) {
-        const y = parseInt(isoMatch[1], 10);
-        const m = parseInt(isoMatch[2], 10);
-        const d = parseInt(isoMatch[3], 10);
-        if (isValidCalendarYMD(y, m, d)) {
-          return { year: y, month: m, day: d };
+    window.addEventListener("DOMContentLoaded", () => {
+      window.cloudSync.boot();
+    });
+  </script>
+
+  <!-- ========================================================================
+       ENJIN UTAMA SISTEM KAD HARI LAHIR (KALENDAR TAHUN AUTOMATIK)
+       ======================================================================== -->
+  <script>
+    const STORAGE_KEY_2027 = "PORTAL_KAD_HARI_LAHIR_2027_V1";
+    const DEFAULT_PDM_NAME = "PDM TAMAN KENCHANA";
+    const DEFAULT_LOGO_MAIN = "https://placehold.co/88x88/be123c/ffffff?text=LOGO";
+    const DEFAULT_LOGO_SENDER = "https://placehold.co/48x48/1e293b/ffffff?text=KETUA";
+    function upperTrim(v) {
+      return String(v ?? "").replace(/\uFEFF/g, "").trim().toUpperCase();
+    }
+
+    function upper(v) {
+      return String(v ?? "").replace(/\uFEFF/g, "").toUpperCase();
+    }
+
+    function getCurrentSystemYear() {
+      const yr = new Date().getFullYear();
+      return String(yr && !isNaN(yr) ? yr : 2027);
+    }
+
+    function renderAuthGate() {
+      const authScreen = document.getElementById("authScreen");
+      const appWorkspace = document.getElementById("appWorkspace");
+      const userLabel = document.getElementById("activeUserLabel");
+      const loggedIn = Boolean(state && state.session && state.session.user);
+
+      if (loggedIn) {
+        if (authScreen) {
+          authScreen.classList.add("hidden");
+          authScreen.style.display = "none";
+        }
+        if (appWorkspace) {
+          appWorkspace.classList.remove("hidden");
+          appWorkspace.style.display = "flex";
+        }
+        if (userLabel) {
+          userLabel.textContent = `${upperTrim(state.session.user || "ADMIN")} • ${upperTrim(state.session.role || "PENTADBIR")}`;
+        }
+      } else {
+        if (appWorkspace) {
+          appWorkspace.classList.add("hidden");
+          appWorkspace.style.display = "none";
+        }
+        if (authScreen) {
+          authScreen.classList.remove("hidden");
+          authScreen.style.display = "flex";
         }
       }
+    }
 
-      const dmyMatch = rawStr.match(/^(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{2,4})/);
-      if (dmyMatch) {
-        const d = parseInt(dmyMatch[1], 10);
-        const m = parseInt(dmyMatch[2], 10);
-        const y = dmyMatch[3].length === 2
-          ? normalizeTwoDigitYear(dmyMatch[3])
-          : parseInt(dmyMatch[3], 10);
-        if (isValidCalendarYMD(y, m, d)) {
-          return { year: y, month: m, day: d };
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const INITIAL_STATE = {
+      session: null,
+      logo: DEFAULT_LOGO_MAIN,
+      senderLogo: DEFAULT_LOGO_SENDER,
+      activeMemberId: null,
+      calendarYear: 2027,
+      draft: {
+        theme: "crimson",
+        phone: "",
+        memberNo: "TIADA",
+        name: "NAMA PENERIMA",
+        cat: "TIADA",
+        dob: "",
+        age: "TIADA",
+        year: "2027",
+        cawangan: "TIADA",
+        bahagian: "TIADA",
+        pdm: DEFAULT_PDM_NAME,
+        headline: "SELAMAT HARI LAHIR",
+        wish: "SANAH HELWAH. SEIRING BERTAMBAHNYA USIA, SEMOGA ALLAH SWT SENTIASA MEMELUK LANGKAHMU DENGAN RAHMAT, MELAPANGKAN REZEKI SERTA MENGURNIAKAN KETENANGAN HATI YANG ABADI.",
+        sender: "KETUA CAWANGAN & JAWATANKUASA"
+      },
+      members: []
+    };
+
+    let state = structuredClone(INITIAL_STATE);
+    let calMode = "YEAR";
+    let calMonthIdx = new Date().getMonth();
+    let calSelectedDay = null;
+
+    function getActiveCalendarYear() {
+      const y = parseInt(state.calendarYear, 10);
+      if (!isNaN(y) && y >= 1900 && y <= 2100) return y;
+      const sysY = parseInt(getCurrentSystemYear(), 10);
+      return Math.max(2027, sysY);
+    }
+
+    function syncCalendarYearSelectOptions() {
+      const sel = document.getElementById("calYearSelect");
+      if (!sel) return;
+      const activeY = getActiveCalendarYear();
+      const startY = Math.min(2026, activeY - 2);
+      const endY = Math.max(2035, activeY + 5);
+      let opts = "";
+      for (let y = startY; y <= endY; y++) {
+        opts += `<option value="${y}" ${y === activeY ? "selected" : ""}>TAHUN ${y}</option>`;
+      }
+      sel.innerHTML = opts;
+    }
+
+    function onSelectCalendarYear(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed >= 1900 && parsed <= 2100) {
+        state.calendarYear = parsed;
+        state.draft.year = String(parsed);
+        calSelectedDay = null;
+        saveAll();
+        refreshUI();
+        notify(`KALENDAR DITUKAR KE TAHUN ${parsed}`);
+      }
+    }
+
+    function stepCalendarYear(delta) {
+      const nextY = getActiveCalendarYear() + delta;
+      if (nextY < 1900 || nextY > 2100) return;
+      state.calendarYear = nextY;
+      state.draft.year = String(nextY);
+      calSelectedDay = null;
+      saveAll();
+      refreshUI();
+      notify(`KALENDAR TAHUN ${nextY}`);
+    }
+    function calculateAgeLabel(dobStr, referenceYear = getActiveCalendarYear()) {
+      const parts = parseDobParts(dobStr);
+      if (!parts || !parts.year || isNaN(parts.year)) return "TIADA";
+      const refYear = parseInt(referenceYear, 10) || new Date().getFullYear();
+      const age = refYear - parts.year;
+      if (age < 0 || age > 130) return "TIADA";
+      return `${age} TAHUN`;
+    }
+
+    function extractYearLabel(dobStr, fallbackYear = String(getActiveCalendarYear())) {
+      const parts = parseDobParts(dobStr);
+      if (parts && parts.year && !isNaN(parts.year)) {
+        return String(parts.year);
+      }
+      const cleanFallback = upperTrim(fallbackYear);
+      return cleanFallback && cleanFallback !== "-" ? cleanFallback : String(getActiveCalendarYear());
+    }
+
+    function isNonMemberCategory(catVal) {
+      const c = upperTrim(catVal);
+      return !c || c === "BUKAN AHLI" || c === "BUKAN AHLI / TIADA" || c === "TIADA" || c === "-";
+    }
+
+    function formatFieldOrTiada(val, forceTiada = false) {
+      if (forceTiada) return "TIADA";
+      const cleaned = upperTrim(val);
+      if (!cleaned || cleaned === "-" || cleaned === "TIADA") return "TIADA";
+      return cleaned;
+    }
+
+    function notify(msg) {
+      const banner = document.getElementById("toastBanner");
+      const label = document.getElementById("toastText");
+      if (!banner || !label) return;
+      label.textContent = upperTrim(msg);
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(window.__notifyTimer);
+      window.__notifyTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 3200);
+    }
+
+    function triggerFilePicker(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) el.click();
+    }
+
+    function resolveCategory(rawCat, extraCols = []) {
+      const c = upperTrim(rawCat);
+      if (["G", "W", "Y", "P"].includes(c)) return c;
+      if (c.startsWith("G") && (c.length === 1 || c.includes("CAWANGAN"))) return "G";
+      if (c.startsWith("W") && (c.length === 1 || c.includes("WANITA"))) return "W";
+      if (c.startsWith("Y") && (c.length === 1 || c.includes("PEMUDA"))) return "Y";
+      if (c.startsWith("P") && (c.length === 1 || c.includes("PUTERI"))) return "P";
+      if (c.includes("BUKAN AHLI") || c === "TIADA" || c === "-" || c === "") {
+        for (const item of extraCols) {
+          const u = upperTrim(item);
+          if (["G", "W", "Y", "P"].includes(u)) return u;
+        }
+        return "BUKAN AHLI / TIADA";
+      }
+      return "BUKAN AHLI / TIADA";
+    }
+
+    function normalizeMemberNo(rawNo, catVal) {
+      const cleaned = upperTrim(rawNo);
+      if (!cleaned || cleaned === "-" || cleaned === "TIADA" || cleaned === "BUKAN AHLI" || cleaned === "BUKAN AHLI / TIADA") {
+        return "TIADA";
+      }
+      if (isNonMemberCategory(catVal)) {
+        return "TIADA";
+      }
+      return cleaned;
+    }
+
+    function parseDobParts(dobStr) {
+      const s = upperTrim(dobStr);
+      if (!s || s === "TIADA" || s === "-") return null;
+      const parts = s.split(/[\/\-\.]/).map((p) => p.trim());
+      if (parts.length >= 2) {
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10);
+        const year = parts[2] ? parseInt(parts[2], 10) : null;
+        if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+          return { day, monthIndex: month - 1, year };
         }
       }
-
-      const monthNameMap = {
-        jan: 1, januari: 1, january: 1,
-        feb: 2, februari: 2, february: 2,
-        mac: 3, mar: 3, march: 3,
-        apr: 4, april: 4,
-        mei: 5, may: 5,
-        jun: 6, june: 6,
-        jul: 7, julai: 7, july: 7,
-        ogo: 8, ogos: 8, aug: 8, august: 8,
-        sep: 9, september: 9,
-        okt: 10, oktober: 10, oct: 10, october: 10,
-        nov: 11, november: 11,
-        dis: 12, disember: 12, dec: 12, december: 12
-      };
-      const textMonthMatch = rawStr.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{2,4})$/);
-      if (textMonthMatch) {
-        const d = parseInt(textMonthMatch[1], 10);
-        const m = monthNameMap[textMonthMatch[2].toLowerCase()];
-        const y = textMonthMatch[3].length === 2
-          ? normalizeTwoDigitYear(textMonthMatch[3])
-          : parseInt(textMonthMatch[3], 10);
-        if (m && isValidCalendarYMD(y, m, d)) {
-          return { year: y, month: m, day: d };
-        }
-      }
-
       return null;
     }
 
-    // Normalkan tarikh kepada format standard YYYY-MM-DD jika sah
-    function normalizeDateFlexible(dateVal) {
-      const parts = parseBirthParts(dateVal);
-      if (!parts) return String(dateVal || '').trim();
-      return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+    function calculateAgeLabel(dobStr) {
+      const parts = parseDobParts(dobStr);
+      if (!parts || !parts.year || isNaN(parts.year)) return "TIADA";
+      const refYear = new Date().getFullYear();
+      const age = refYear - parts.year;
+      if (age < 0 || age > 130) return "TIADA";
+      return `${age} TAHUN`;
     }
 
-    // Ekstrak tarikh lahir daripada 6 digit pertama NO KP (YYMMDD)
-    function parseBirthFromIc(icNo) {
-      const digits = String(icNo || '').replace(/\D/g, '');
-      if (digits.length < 6) return '';
-      const yy = digits.slice(0, 2);
-      const mm = digits.slice(2, 4);
-      const dd = digits.slice(4, 6);
-      const year = normalizeTwoDigitYear(yy);
-      const month = parseInt(mm, 10);
-      const day = parseInt(dd, 10);
-      if (!isValidCalendarYMD(year, month, day)) return '';
-      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-
-    // Baiki & selaraskan senarai ahli termasuk fallback NO KP dan nilai PDM lalai
-    function repairMemberBirthDates(membersList) {
-      if (!Array.isArray(membersList)) return [];
-      return membersList.map((m, idx) => {
-        if (!m || typeof m !== 'object') return m;
-        const cleanPdm = String(m.pdm || m.PDM || '').trim() || 'PDM Taman Kenchana';
-        const normalized = normalizeDateFlexible(m.birthDate || '');
-        if (parseBirthParts(normalized)) {
-          return { ...m, id: m.id || `m-${idx + 1}`, pdm: cleanPdm, birthDate: normalized };
-        }
-        const fromIc = parseBirthFromIc(m.icNo || m.ic || '');
-        if (fromIc && parseBirthParts(fromIc)) {
-          return { ...m, id: m.id || `m-${idx + 1}`, pdm: cleanPdm, birthDate: fromIc };
-        }
-        return { ...m, id: m.id || `m-${idx + 1}`, pdm: cleanPdm };
-      });
-    }
-
-    // Data contoh awal jika tiada rekod tersimpan
-    function getDefaultSeedMembers() {
-      const now = new Date();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return [
-        {
-          id: 'seed-1',
-          name: 'Ahmad bin Razak',
-          icNo: `88${m}${d}-14-5511`,
-          pdm: 'PDM Taman Kenchana',
-          birthDate: `1988-${m}-${d}`,
-          phone: '012-3456789'
-        },
-        {
-          id: 'seed-2',
-          name: 'Siti Nurhaliza binti Omar',
-          icNo: '920615-10-2234',
-          pdm: 'PDM Taman Kenchana',
-          birthDate: '1992-06-15',
-          phone: '013-9876543'
-        },
-        {
-          id: 'seed-3',
-          name: 'Muhammad Hafiz bin Ismail',
-          icNo: '951128-08-7781',
-          pdm: 'PDM Taman Kenchana',
-          birthDate: '1995-11-28',
-          phone: '019-2233445'
-        }
-      ];
-    }
-
-    function isBirthdayToday(birthDate) {
-      const parts = parseBirthParts(birthDate);
-      if (!parts) return false;
-      const today = new Date();
-      return parts.month === today.getMonth() + 1 && parts.day === today.getDate();
-    }
-
-    function getDaysUntilBirthday(birthDate) {
-      const parts = parseBirthParts(birthDate);
-      if (!parts) return 999;
-      const now = new Date();
-      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      let nextBday = new Date(now.getFullYear(), parts.month - 1, parts.day);
-      if (nextBday < startToday) {
-        nextBday = new Date(now.getFullYear() + 1, parts.month - 1, parts.day);
+    function extractYearLabel(dobStr, fallbackYear = getCurrentSystemYear()) {
+      const parts = parseDobParts(dobStr);
+      if (parts && parts.year && !isNaN(parts.year)) {
+        return String(parts.year);
       }
-      const diffMs = nextBday.getTime() - startToday.getTime();
-      return Math.round(diffMs / 86400000);
+      const cleanFallback = upperTrim(fallbackYear);
+      return cleanFallback && cleanFallback !== "-" ? cleanFallback : getCurrentSystemYear();
     }
 
-    function calculateAge(birthDate) {
-      const parts = parseBirthParts(birthDate);
-      if (!parts) return '-';
-      const now = new Date();
-      let age = now.getFullYear() - parts.year;
-      const mDiff = now.getMonth() + 1 - parts.month;
-      if (mDiff < 0 || (mDiff === 0 && now.getDate() < parts.day)) {
-        age -= 1;
-      }
-      return Math.max(0, age);
-    }
-
-    function loadAppState() {
+    function loadLocal() {
       try {
-        const rawMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
-        const parsedMembers = rawMembers ? JSON.parse(rawMembers) : null;
-        state.members = repairMemberBirthDates(Array.isArray(parsedMembers) ? parsedMembers : getDefaultSeedMembers());
-        if (!rawMembers) saveMembers();
-
-        const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
-        const parsedHistory = rawHistory ? JSON.parse(rawHistory) : [];
-        state.history = Array.isArray(parsedHistory) ? parsedHistory : [];
-
-        const rawLogo = localStorage.getItem(STORAGE_KEYS.LOGO);
-        if (rawLogo) state.logoDataUrl = rawLogo;
-
-        const rawPref = localStorage.getItem(STORAGE_KEYS.CARD_PREF);
-        if (rawPref) {
-          const pref = JSON.parse(rawPref);
-          const headlineEl = document.getElementById('cardHeadlineInput');
-          const senderEl = document.getElementById('cardSenderInput');
-          if (pref.theme && THEMES[pref.theme]) state.selectedTheme = pref.theme;
-          if (pref.headline && headlineEl) headlineEl.value = pref.headline;
-          if (pref.sender && senderEl) senderEl.value = pref.sender;
+        const raw = localStorage.getItem(STORAGE_KEY_2027);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          hydrateState(parsed);
         }
       } catch (err) {
-        console.error('Gagal memuatkan data:', err);
-        state.members = getDefaultSeedMembers();
+        console.warn("RALAT BACA SIMPANAN TEMPATAN:", err);
       }
     }
 
-    function saveMembers() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(state.members));
-      } catch (err) {
-        console.warn('localStorage penuh, cuba simpan tanpa gambar besar:', err);
-        try {
-          const lightMembers = state.members.map((m) => ({ ...m, photoDataUrl: '' }));
-          localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(lightMembers));
-          showToast('Storan penuh: gambar profil besar dikosongkan supaya data ahli tersimpan.');
-        } catch (err2) {
-          showToast('Storan pelayar penuh. Sila buat Sandaran JSON.');
-        }
-      }
+    function formatPdmOrDefault(val) {
+      const cleaned = upperTrim(val);
+      if (!cleaned || cleaned === "-" || cleaned === "TIADA") return DEFAULT_PDM_NAME;
+      return cleaned;
     }
 
-    function saveHistory() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
-      } catch (err) {
-        console.warn('Gagal simpan sejarah:', err);
-      }
-    }
-
-    function saveCardPrefs() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEYS.CARD_PREF,
-          JSON.stringify({
-            theme: state.selectedTheme,
-            headline: document.getElementById('cardHeadlineInput')?.value || 'Selamat Hari Lahir!',
-            sender: document.getElementById('cardSenderInput')?.value || ''
+    function hydrateState(parsed) {
+      if (!parsed || typeof parsed !== "object") return;
+      const members = Array.isArray(parsed.members)
+        ? parsed.members.map((m) => {
+            const cat = resolveCategory(m.cat || m.category);
+            const nonMember = isNonMemberCategory(cat);
+            const dob = formatFieldOrTiada(m.dob);
+            return {
+              id: m.id || ("M_" + Math.random().toString(36).slice(2, 8).toUpperCase()),
+              memberNo: normalizeMemberNo(m.memberNo, cat),
+              name: upperTrim(m.name),
+              cat: nonMember ? "TIADA" : cat,
+              dob,
+              age: dob === "TIADA" ? "TIADA" : (upperTrim(m.age) || calculateAgeLabel(dob)),
+              year: upperTrim(m.year) || getCurrentSystemYear(),
+              cawangan: formatFieldOrTiada(m.cawangan || m.branch, nonMember),
+              bahagian: formatFieldOrTiada(m.bahagian, nonMember),
+              pdm: formatPdmOrDefault(m.pdm),
+              phone: upperTrim(m.phone || ""),
+              status: upperTrim(m.status || "BELUM DIHANTAR")
+            };
           })
-        );
-      } catch (err) {
-        console.warn('Gagal simpan tetapan kad:', err);
-      }
-    }
+        : [];
 
-    function switchView(viewName) {
-      document.querySelectorAll('.view-section').forEach((sec) => sec.classList.add('hidden'));
-      const target = document.getElementById(`view-${viewName}`);
-      if (target) target.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.className = 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-      });
-      const activeBtn = document.getElementById(`nav-${viewName}`);
-      if (activeBtn) {
-        activeBtn.className = 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white';
-      }
-    }
-
-    function refreshDashboard() {
-      const now = new Date();
-      const currentMonth = now.getMonth() + 1;
-
-      const totalEl = document.getElementById('statTotalMembers');
-      const inlineTotalEl = document.getElementById('totalMembersInline');
-      const todayEl = document.getElementById('statTodayBirthdays');
-      const monthEl = document.getElementById('statMonthBirthdays');
-      const monthLabelEl = document.getElementById('statCurrentMonthLabel');
-      const sentEl = document.getElementById('statCardsSent');
-
-      const todayMembers = state.members.filter((m) => isBirthdayToday(m.birthDate));
-      const monthMembers = state.members.filter((m) => {
-        const p = parseBirthParts(m.birthDate);
-        return p && p.month === currentMonth;
-      });
-
-      if (totalEl) totalEl.textContent = String(state.members.length);
-      if (inlineTotalEl) inlineTotalEl.textContent = String(state.members.length);
-      if (todayEl) todayEl.textContent = String(todayMembers.length);
-      if (monthEl) monthEl.textContent = String(monthMembers.length);
-      if (monthLabelEl) monthLabelEl.textContent = `Bulan ${MONTH_NAMES_MS[currentMonth - 1]}`;
-      if (sentEl) sentEl.textContent = String(state.history.length);
-
-      const countsByMonth = Array(12).fill(0);
-      state.members.forEach((m) => {
-        const p = parseBirthParts(m.birthDate);
-        if (p) countsByMonth[p.month - 1] += 1;
-      });
-      const maxCount = Math.max(1, ...countsByMonth);
-      const chartBox = document.getElementById('monthlyChartContainer');
-      if (chartBox) {
-        chartBox.innerHTML = countsByMonth
-          .map((cnt, idx) => {
-            const pct = Math.max(8, Math.round((cnt / maxCount) * 100));
-            const isCurr = idx + 1 === currentMonth;
-            return `
-              <div class="flex flex-col items-center justify-end h-full gap-1">
-                <span class="text-[11px] font-bold text-slate-700">${cnt}</span>
-                <div class="w-full rounded-t-lg ${isCurr ? 'bg-indigo-600' : 'bg-indigo-200'}" style="height: ${pct}%;"></div>
-                <span class="text-[10px] font-semibold text-slate-500">${MONTH_NAMES_MS[idx].slice(0, 3)}</span>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      const upcomingBox = document.getElementById('upcomingListContainer');
-      if (upcomingBox) {
-        const sortedUpcoming = state.members
-          .map((m) => ({ member: m, days: getDaysUntilBirthday(m.birthDate) }))
-          .filter((item) => item.days < 999)
-          .sort((a, b) => a.days - b.days)
-          .slice(0, 6);
-
-        if (sortedUpcoming.length === 0) {
-          upcomingBox.innerHTML = '<p class="text-xs text-slate-400">Tiada tarikh lahir sah direkodkan.</p>';
-        } else {
-          upcomingBox.innerHTML = sortedUpcoming
-            .map(({ member, days }) => {
-              const p = parseBirthParts(member.birthDate);
-              const dateText = p ? `${p.day} ${MONTH_NAMES_MS[p.month - 1].slice(0, 3)}` : '-';
-              const dayBadge = days === 0 ? 'Hari Ini!' : `${days} hari lagi`;
-              return `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div>
-                    <div class="text-sm font-bold text-slate-800">${escapeHtml(member.name)}</div>
-                    <div class="text-xs text-slate-500">${escapeHtml(member.pdm || 'PDM Taman Kenchana')} &bull; ${dateText}</div>
-                  </div>
-                  <span class="badge ${days === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-50 text-indigo-700'}">${dayBadge}</span>
-                </div>
-              `;
-            })
-            .join('');
-        }
-      }
-
-      const monthBox = document.getElementById('monthCelebrantsContainer');
-      if (monthBox) {
-        if (monthMembers.length === 0) {
-          monthBox.innerHTML = '<p class="text-sm text-slate-400 col-span-full">Tiada ahli menyambut hari lahir pada bulan ini.</p>';
-        } else {
-          monthBox.innerHTML = monthMembers
-            .map((m) => {
-              const p = parseBirthParts(m.birthDate);
-              return `
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-3">
-                  <div>
-                    <div class="font-bold text-slate-900 text-sm">${escapeHtml(m.name)}</div>
-                    <div class="text-xs text-slate-500 mt-0.5">PDM: ${escapeHtml(m.pdm || 'PDM Taman Kenchana')}</div>
-                    <div class="text-xs text-indigo-700 font-semibold mt-1">${p.day} ${MONTH_NAMES_MS[p.month - 1]} (${p.year})</div>
-                  </div>
-                  <button type="button" onclick="openStudioForMember('${m.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0">
-                    Buat Kad
-                  </button>
-                </div>
-              `;
-            })
-            .join('');
-        }
-      }
-    }
-
-    function renderMembersTable() {
-      const tbody = document.getElementById('membersTableBody');
-      if (!tbody) return;
-      const q = (document.getElementById('memberSearchInput')?.value || '').trim().toLowerCase();
-
-      const filtered = state.members.filter((m) => {
-        if (!q) return true;
-        return (
-          String(m.name || '').toLowerCase().includes(q) ||
-          String(m.icNo || '').toLowerCase().includes(q) ||
-          String(m.pdm || '').toLowerCase().includes(q) ||
-          String(m.phone || '').toLowerCase().includes(q)
-        );
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tiada rekod ahli sepadan.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered
-        .slice(0, 200)
-        .map((m) => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(m.name)}</td>
-            <td class="py-3 px-3 text-slate-600">${escapeHtml(m.icNo || '-')}</td>
-            <td class="py-3 px-3"><span class="badge bg-indigo-50 text-indigo-700">${escapeHtml(m.pdm || 'PDM Taman Kenchana')}</span></td>
-            <td class="py-3 px-3 text-slate-700">${escapeHtml(formatDisplayDate(m.birthDate))}</td>
-            <td class="py-3 px-3 text-slate-600">${escapeHtml(m.phone || '-')}</td>
-            <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap">
-              <button type="button" onclick="openStudioForMember('${m.id}')" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold">Kad</button>
-              <button type="button" onclick="openMemberModal('${m.id}')" class="px-2.5 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-semibold">Edit</button>
-              <button type="button" onclick="deleteMember('${m.id}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold">Padam</button>
-            </td>
-          </tr>
-        `)
-        .join('');
-    }
-
-    function formatDisplayDate(dateStr) {
-      const p = parseBirthParts(dateStr);
-      if (!p) return dateStr || '-';
-      return `${String(p.day).padStart(2, '0')}/${String(p.month).padStart(2, '0')}/${p.year}`;
-    }
-
-    function renderCalendar() {
-      const selectEl = document.getElementById('calendarMonthSelect');
-      const gridEl = document.getElementById('calendarMonthGrid');
-      if (!selectEl || !gridEl) return;
-
-      const selectedMonth = parseInt(selectEl.value, 10) || (new Date().getMonth() + 1);
-      const matches = state.members
-        .map((m) => ({ member: m, parts: parseBirthParts(m.birthDate) }))
-        .filter((item) => item.parts && item.parts.month === selectedMonth)
-        .sort((a, b) => a.parts.day - b.parts.day);
-
-      if (matches.length === 0) {
-        gridEl.innerHTML = `<p class="text-sm text-slate-400 col-span-full">Tiada ahli pada bulan ${MONTH_NAMES_MS[selectedMonth - 1]}.</p>`;
-        return;
-      }
-
-      gridEl.innerHTML = matches
-        .map(({ member, parts }) => `
-          <div class="p-4 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold text-indigo-600 uppercase">${parts.day} ${MONTH_NAMES_MS[selectedMonth - 1]}</div>
-              <div class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(member.name)}</div>
-              <div class="text-xs text-slate-500">PDM: ${escapeHtml(member.pdm || 'PDM Taman Kenchana')}</div>
-            </div>
-            <button type="button" onclick="openStudioForMember('${member.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
-              Kad
-            </button>
-          </div>
-        `)
-        .join('');
-    }
-
-    function populateStudioMemberSelect() {
-      const sel = document.getElementById('studioMemberSelect');
-      if (!sel) return;
-      if (state.members.length === 0) {
-        sel.innerHTML = '<option value="">Tiada ahli</option>';
-        return;
-      }
-      if (!state.selectedMemberId || !state.members.some((m) => m.id === state.selectedMemberId)) {
-        state.selectedMemberId = state.members[0].id;
-      }
-      sel.innerHTML = state.members
-        .map((m) => `<option value="${m.id}" ${m.id === state.selectedMemberId ? 'selected' : ''}>${escapeHtml(m.name)} (${escapeHtml(m.pdm || 'PDM Taman Kenchana')})</option>`)
-        .join('');
-    }
-
-    function handleStudioMemberChange() {
-      const sel = document.getElementById('studioMemberSelect');
-      if (!sel) return;
-      state.selectedMemberId = sel.value;
-      renderCardPreview();
-    }
-
-    function openStudioForMember(memberId) {
-      state.selectedMemberId = memberId;
-      populateStudioMemberSelect();
-      renderCardPreview();
-      switchView('studio');
-    }
-
-    function selectCardTheme(themeKey) {
-      if (!THEMES[themeKey]) return;
-      state.selectedTheme = themeKey;
-      saveCardPrefs();
-      renderCardPreview();
-    }
-
-    function applyMessageTemplate(key) {
-      const msgEl = document.getElementById('cardMessageInput');
-      if (msgEl && MESSAGE_TEMPLATES[key]) {
-        msgEl.value = MESSAGE_TEMPLATES[key];
-        renderCardPreview();
-      }
-    }
-
-    function renderCardPreview() {
-      const box = document.getElementById('cardPreviewBox');
-      const member = state.members.find((m) => m.id === state.selectedMemberId) || state.members[0] || null;
-      const pdmValue = (member && member.pdm) ? member.pdm : 'PDM Taman Kenchana';
-
-      if (box) {
-        box.className = `w-full max-w-lg rounded-3xl p-8 text-white shadow-xl transition-all bg-gradient-to-br ${THEMES[state.selectedTheme] || THEMES.royal} space-y-5`;
-      }
-
-      const headline = document.getElementById('cardHeadlineInput')?.value || 'Selamat Hari Lahir!';
-      const message = document.getElementById('cardMessageInput')?.value || '';
-      const sender = document.getElementById('cardSenderInput')?.value || `Jawatankuasa ${pdmValue}`;
-
-      document.getElementById('previewHeadline').textContent = headline;
-      document.getElementById('previewMemberName').textContent = member ? member.name : 'Tiada Ahli Dipilih';
-      document.getElementById('cardPdmLabel').textContent = `PDM: ${pdmValue}`;
-      document.getElementById('cardPdmBadge').textContent = pdmValue;
-      document.getElementById('headerPdmBadge').textContent = pdmValue;
-
-      if (member) {
-        const age = calculateAge(member.birthDate);
-        document.getElementById('previewMemberMeta').textContent = `Tarikh Lahir: ${formatDisplayDate(member.birthDate)} | Umur: ${age} tahun`;
-      } else {
-        document.getElementById('previewMemberMeta').textContent = 'Tarikh Lahir: - | Umur: -';
-      }
-
-      document.getElementById('previewMessage').textContent = message;
-      document.getElementById('previewSender').textContent = sender;
-      document.getElementById('previewDateToday').textContent = new Date().toLocaleDateString('ms-MY', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
-      });
-    }
-
-    function renderTatapanLogo() {
-      const headerBox = document.getElementById('headerLogoBox');
-      const cardLogoSlot = document.getElementById('cardLogoSlot');
-      if (state.logoDataUrl) {
-        const imgHtml = `<img src="${state.logoDataUrl}" alt="Logo" class="w-full h-full object-cover" />`;
-        if (headerBox) headerBox.innerHTML = imgHtml;
-        if (cardLogoSlot) cardLogoSlot.innerHTML = imgHtml;
-      } else {
-        if (headerBox) headerBox.innerHTML = '🎂';
-        if (cardLogoSlot) cardLogoSlot.innerHTML = '🎂';
-      }
-    }
-
-    function handleLogoUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        state.logoDataUrl = String(e.target?.result || '');
-        try {
-          localStorage.setItem(STORAGE_KEYS.LOGO, state.logoDataUrl);
-        } catch (err) {
-          showToast('Saiz logo terlalu besar untuk storan pelayar.');
-        }
-        renderTatapanLogo();
-        showToast('Logo berjaya dikemas kini.');
+      state = {
+        ...structuredClone(INITIAL_STATE),
+        ...parsed,
+        calendarYear: (() => {
+          const py = parseInt(parsed.calendarYear, 10);
+          if (!isNaN(py) && py >= 1900 && py <= 2100) return py;
+          return Math.max(2027, parseInt(getCurrentSystemYear(), 10));
+        })(),
+        logo: parsed.logo || DEFAULT_LOGO_MAIN,
+        senderLogo: parsed.senderLogo || DEFAULT_LOGO_SENDER,
+        draft: {
+          ...structuredClone(INITIAL_STATE.draft),
+          ...(parsed.draft || {}),
+          pdm: formatPdmOrDefault(parsed.draft?.pdm),
+          year: upperTrim(parsed.draft?.year) || String(parseInt(parsed.calendarYear, 10) || Math.max(2027, parseInt(getCurrentSystemYear(), 10)))
+        },
+        members
       };
-      reader.readAsDataURL(file);
+
+      syncLogos();
+      refreshUI();
     }
 
-    function exportCardAsPng() {
-      const member = state.members.find((m) => m.id === state.selectedMemberId) || { name: 'Ahli', pdm: 'PDM Taman Kenchana', birthDate: '' };
-      const headline = document.getElementById('cardHeadlineInput')?.value || 'Selamat Hari Lahir!';
-      const message = document.getElementById('cardMessageInput')?.value || '';
-      const sender = document.getElementById('cardSenderInput')?.value || '';
-      const pdmText = member.pdm || 'PDM Taman Kenchana';
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 720;
-      const ctx = canvas.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      if (state.selectedTheme === 'emerald') {
-        grad.addColorStop(0, '#047857');
-        grad.addColorStop(1, '#14b8a6');
-      } else if (state.selectedTheme === 'sunset') {
-        grad.addColorStop(0, '#d97706');
-        grad.addColorStop(1, '#f43f5e');
-      } else {
-        grad.addColorStop(0, '#4338ca');
-        grad.addColorStop(1, '#3b82f6');
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY_2027, JSON.stringify(state));
+        if (window.cloudSync && window.cloudSync.ready) {
+          window.cloudSync.push(state);
+        }
+      } catch (err) {
+        console.error("RALAT SIMPAN DATA:", err);
       }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      ctx.fillRect(60, 60, canvas.width - 120, canvas.height - 120);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px Inter, sans-serif';
-      ctx.fillText(`PDM: ${pdmText}`, 100, 125);
-
-      ctx.font = 'bold 54px Inter, sans-serif';
-      ctx.fillText(headline, 100, 200);
-
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 42px Inter, sans-serif';
-      ctx.fillText(member.name || 'Ahli', 100, 265);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '28px Inter, sans-serif';
-      wrapCanvasText(ctx, message, 100, 340, canvas.width - 200, 42);
-
-      ctx.font = '24px Inter, sans-serif';
-      ctx.fillText(sender, 100, canvas.height - 105);
-
-      const link = document.createElement('a');
-      link.download = `kad-hari-lahir-${(member.name || 'ahli').toLowerCase().replace(/\s+/g, '-')}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('Kad PNG berjaya dimuat turun.');
     }
 
-    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-      const paragraphs = String(text || '').split('\n');
-      let currY = y;
-      paragraphs.forEach((para) => {
-        const words = para.split(' ');
-        let line = '';
-        for (let i = 0; i < words.length; i++) {
-          const testLine = line + words[i] + ' ';
-          if (ctx.measureText(testLine).width > maxWidth && i > 0) {
-            ctx.fillText(line.trim(), x, currY);
-            line = words[i] + ' ';
-            currY += lineHeight;
+    function syncLogos() {
+      const mainSrc = state.logo || DEFAULT_LOGO_MAIN;
+      const senderSrc = state.senderLogo || DEFAULT_LOGO_SENDER;
+
+      ["authLogo", "sidebarLogo", "previewCardLogo"].forEach((id) => {
+        const img = document.getElementById(id);
+        if (img) {
+          img.removeAttribute("srcset");
+          img.src = mainSrc;
+        }
+      });
+
+      const senderImg = document.getElementById("previewSenderLogo");
+      if (senderImg) {
+        senderImg.removeAttribute("srcset");
+        senderImg.src = senderSrc;
+        senderImg.style.display = "block";
+      }
+    }
+
+    function submitLogin(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      try {
+        const role = upperTrim(document.getElementById("authRoleInput")?.value || "PENTADBIR UTAMA");
+        const user = upperTrim(document.getElementById("authUserInput")?.value || "ADMIN");
+        state.session = { role, user };
+        try {
+          localStorage.setItem(STORAGE_KEY_2027, JSON.stringify(state));
+        } catch (storageErr) {
+          console.warn("SIMPANAN TEMPATAN TIDAK TERSEDIA:", storageErr);
+        }
+        renderAuthGate();
+        if (typeof refreshUI === "function") {
+          refreshUI();
+        }
+        notify("LOG MASUK BERJAYA");
+      } catch (err) {
+        console.error("RALAT LOG MASUK:", err);
+        const authScreen = document.getElementById("authScreen");
+        const appWorkspace = document.getElementById("appWorkspace");
+        if (authScreen) {
+          authScreen.classList.add("hidden");
+          authScreen.style.display = "none";
+        }
+        if (appWorkspace) {
+          appWorkspace.classList.remove("hidden");
+          appWorkspace.style.display = "flex";
+        }
+      }
+    }
+
+    function logoutSystem() {
+      state.session = null;
+      try {
+        localStorage.setItem(STORAGE_KEY_2027, JSON.stringify(state));
+      } catch (err) {
+        console.warn("RALAT SIMPAN LOG KELUAR:", err);
+      }
+      renderAuthGate();
+      notify("ANDA TELAH LOG KELUAR");
+    }
+
+    function switchSection(sectionName) {
+      const target = String(sectionName || "dashboard").toLowerCase();
+      const valid = ["dashboard", "studio", "calendar", "members"];
+      const active = valid.includes(target) ? target : "dashboard";
+
+      valid.forEach((sec) => {
+        const el = document.getElementById(`section-${sec}`);
+        const btn = document.getElementById(`menu-${sec}`);
+        if (el) {
+          el.classList.toggle("hidden", sec !== active);
+          el.style.display = sec === active ? "" : "none";
+        }
+        if (btn) {
+          if (sec === active) {
+            btn.className = "w-full flex items-center justify-between rounded-xl px-3.5 py-3 text-xs font-extrabold uppercase bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-md shadow-rose-950/40 transition cursor-pointer";
           } else {
-            line = testLine;
+            btn.className = "w-full flex items-center justify-between rounded-xl px-3.5 py-3 text-xs font-extrabold uppercase text-slate-300 hover:bg-slate-800/80 hover:text-white transition cursor-pointer";
           }
         }
-        ctx.fillText(line.trim(), x, currY);
-        currY += lineHeight;
       });
+
+      if (active === "studio") {
+        syncStudioForm();
+      } else if (active === "calendar") {
+        renderCalendarSection();
+      } else if (active === "members") {
+        renderMembersTable();
+      } else if (active === "dashboard") {
+        renderDashboardSection();
+      }
     }
 
-    function recordCardHistory() {
-      const member = state.members.find((m) => m.id === state.selectedMemberId);
-      state.history.unshift({
-        id: `h-${Date.now()}`,
-        memberName: member ? member.name : 'Ahli',
-        pdm: member ? (member.pdm || 'PDM Taman Kenchana') : 'PDM Taman Kenchana',
-        sentAt: new Date().toISOString()
-      });
-      saveHistory();
-      refreshDashboard();
-      showToast('Rekod penghantaran kad disimpan.');
+    function refreshUI() {
+      syncCalendarYearSelectOptions();
+      syncLogos();
+      renderDashboardSection();
+      renderMembersTable();
+      renderCalendarSection();
+      syncStudioForm();
     }
 
-    function openMemberModal(memberId = '') {
-      const modal = document.getElementById('memberModal');
-      const title = document.getElementById('memberModalTitle');
-      document.getElementById('editMemberId').value = memberId || '';
+    function renderDashboardSection() {
+      const MONTHS = [
+        "JANUARI", "FEBRUARI", "MAC", "APRIL", "MEI", "JUN",
+        "JULAI", "OGOS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DISEMBER"
+      ];
+      const now = new Date();
+      const curDay = now.getDate();
+      const curMonth = now.getMonth();
+      const monthName = MONTHS[curMonth] || "DISEMBER";
+      const activeYear = getActiveCalendarYear();
 
-      if (memberId) {
-        const m = state.members.find((item) => item.id === memberId);
-        if (!m) return;
-        title.textContent = 'Sunting Rekod Ahli';
-        document.getElementById('memberNameInput').value = m.name || '';
-        document.getElementById('memberIcInput').value = m.icNo || '';
-        document.getElementById('memberPdmInput').value = m.pdm || 'PDM Taman Kenchana';
-        document.getElementById('memberBirthInput').value = m.birthDate || '';
-        document.getElementById('memberPhoneInput').value = m.phone || '';
-      } else {
-        title.textContent = 'Tambah Ahli Baharu';
-        document.getElementById('memberForm').reset();
-        document.getElementById('memberPdmInput').value = 'PDM Taman Kenchana';
+      const total = state.members.length;
+      const todayMatches = state.members.filter((m) => {
+        const p = parseDobParts(m.dob);
+        return p && p.day === curDay && p.monthIndex === curMonth;
+      });
+      const monthMatches = state.members.filter((m) => {
+        const p = parseDobParts(m.dob);
+        return p && p.monthIndex === curMonth;
+      });
+      const sentMatches = state.members.filter((m) => upperTrim(m.status) === "DIHANTAR");
+
+      const countG = state.members.filter((m) => upperTrim(m.cat) === "G").length;
+      const countW = state.members.filter((m) => upperTrim(m.cat) === "W").length;
+      const countY = state.members.filter((m) => upperTrim(m.cat) === "Y").length;
+      const countP = state.members.filter((m) => upperTrim(m.cat) === "P").length;
+      const countNon = state.members.filter((m) => !["G", "W", "Y", "P"].includes(upperTrim(m.cat))).length;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+
+      setTxt("sidebarYearBadge", activeYear);
+      setTxt("badgeMonthNav", monthName.slice(0, 3));
+      setTxt("badgeMembersNav", total);
+      setTxt("sidebarMonthTag", monthName);
+      setTxt("sideStatToday", todayMatches.length);
+      setTxt("sideStatSent", sentMatches.length);
+
+      setTxt("dashTotalMembers", total);
+      setTxt("dashTodayCount", todayMatches.length);
+      setTxt("dashMonthCount", monthMatches.length);
+      setTxt("dashMonthBadge", `BULAN ${monthName}`);
+      setTxt("dashSentCount", sentMatches.length);
+
+      setTxt("badgeCountG", countG);
+      setTxt("badgeCountW", countW);
+      setTxt("badgeCountY", countY);
+      setTxt("badgeCountP", countP);
+      setTxt("badgeCountNonMember", countNon);
+
+      const todayBox = document.getElementById("dashTodayList");
+      if (todayBox) {
+        if (todayMatches.length === 0) {
+          todayBox.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-xs font-bold text-slate-400 uppercase">TIADA SAMBUTAN HARI LAHIR PADA HARI INI.</div>`;
+        } else {
+          todayBox.innerHTML = todayMatches.map((m) => `
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-rose-100 bg-rose-50/50 p-3">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate uppercase">${esc(m.name)}</p>
+                <p class="text-[10px] font-bold text-slate-500 truncate uppercase">${esc(m.cawangan || "TIADA")} • KATEGORI: ${esc(m.cat || "TIADA")}</p>
+              </div>
+              <button type="button" onclick="loadMemberIntoStudio('${m.id}')" class="rounded-lg bg-rose-700 hover:bg-rose-800 text-white px-3 py-1.5 text-[10px] font-extrabold uppercase shrink-0 cursor-pointer">
+                BUAT KAD
+              </button>
+            </div>
+          `).join("");
+        }
       }
 
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      const monthBox = document.getElementById("dashMonthList");
+      if (monthBox) {
+        if (monthMatches.length === 0) {
+          monthBox.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-xs font-bold text-slate-400 uppercase">TIADA SAMBUTAN BAGI BULAN ${monthName}.</div>`;
+        } else {
+          monthBox.innerHTML = monthMatches.slice(0, 8).map((m) => `
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate uppercase">${esc(m.name)}</p>
+                <p class="text-[10px] font-bold text-slate-500 truncate uppercase">${esc(m.dob || "TIADA")} • ${esc(m.bahagian || "TIADA")}</p>
+              </div>
+              <button type="button" onclick="loadMemberIntoStudio('${m.id}')" class="rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 px-2.5 py-1.5 text-[10px] font-extrabold uppercase shrink-0 cursor-pointer">
+                KAD A4
+              </button>
+            </div>
+          `).join("");
+        }
+      }
+    }
+
+    function openCategoryMembers(catKey) {
+      switchSection("members");
+      const filterEl = document.getElementById("memberCategoryFilter");
+      if (filterEl) filterEl.value = upperTrim(catKey);
+      renderMembersTable();
+    }
+
+    let editingMemberId = null;
+
+    function openMemberModal(memberId = null) {
+      editingMemberId = memberId || null;
+      const modal = document.getElementById("memberModal");
+      if (!modal) return;
+
+      if (editingMemberId) {
+        const rec = state.members.find((m) => m.id === editingMemberId);
+        if (rec) {
+          document.getElementById("modalMemberNo").value = rec.memberNo === "TIADA" ? "" : rec.memberNo;
+          document.getElementById("modalMemberCat").value = ["G", "W", "Y", "P"].includes(rec.cat) ? rec.cat : "BUKAN AHLI / TIADA";
+          document.getElementById("modalMemberName").value = rec.name || "";
+          document.getElementById("modalMemberDob").value = rec.dob === "TIADA" ? "" : rec.dob;
+          document.getElementById("modalMemberPhone").value = rec.phone || "";
+          document.getElementById("modalMemberCawangan").value = rec.cawangan === "TIADA" ? "" : rec.cawangan;
+          document.getElementById("modalMemberBahagian").value = rec.bahagian === "TIADA" ? "" : rec.bahagian;
+          document.getElementById("modalMemberPdm").value = formatPdmOrDefault(rec.pdm);
+        }
+      } else {
+        document.getElementById("modalMemberNo").value = "";
+        document.getElementById("modalMemberCat").value = "G";
+        document.getElementById("modalMemberName").value = "";
+        document.getElementById("modalMemberDob").value = "";
+        document.getElementById("modalMemberPhone").value = "";
+        document.getElementById("modalMemberCawangan").value = "";
+        document.getElementById("modalMemberBahagian").value = "";
+        document.getElementById("modalMemberPdm").value = DEFAULT_PDM_NAME;
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
     }
 
     function closeMemberModal() {
-      const modal = document.getElementById('memberModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      editingMemberId = null;
+      const modal = document.getElementById("memberModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
     }
 
-    function autoFillBirthFromIcInput() {
-      const icVal = document.getElementById('memberIcInput')?.value || '';
-      const birthEl = document.getElementById('memberBirthInput');
-      if (!birthEl || birthEl.value.trim()) return;
-      const derived = parseBirthFromIc(icVal);
-      if (derived) birthEl.value = derived;
-    }
+    function saveMemberModal(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      const nameVal = upperTrim(document.getElementById("modalMemberName").value);
+      if (!nameVal) return;
 
-    function handleMemberFormSubmit(event) {
-      event.preventDefault();
-      const editId = document.getElementById('editMemberId').value.trim();
-      const name = document.getElementById('memberNameInput').value.trim();
-      const icNo = document.getElementById('memberIcInput').value.trim();
-      const pdm = document.getElementById('memberPdmInput').value.trim() || 'PDM Taman Kenchana';
-      const rawBirth = document.getElementById('memberBirthInput').value.trim();
-      const phone = document.getElementById('memberPhoneInput').value.trim();
+      const rawCat = upperTrim(document.getElementById("modalMemberCat").value);
+      const catVal = resolveCategory(rawCat);
+      const nonMember = isNonMemberCategory(catVal);
+      const memberNoVal = normalizeMemberNo(document.getElementById("modalMemberNo").value, catVal);
+      const dobVal = formatFieldOrTiada(document.getElementById("modalMemberDob").value);
+      const phoneVal = upperTrim(document.getElementById("modalMemberPhone").value);
+      const cawanganVal = formatFieldOrTiada(document.getElementById("modalMemberCawangan").value, nonMember);
+      const bahagianVal = formatFieldOrTiada(document.getElementById("modalMemberBahagian").value, nonMember);
+      const pdmVal = formatPdmOrDefault(document.getElementById("modalMemberPdm").value);
+      const refYear = getActiveCalendarYear();
 
-      if (!name) return;
-      const normalizedBirth = normalizeDateFlexible(rawBirth) || parseBirthFromIc(icNo) || rawBirth;
+      const recordObj = {
+        id: editingMemberId || ("M_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6).toUpperCase()),
+        memberNo: memberNoVal,
+        name: nameVal,
+        cat: nonMember ? "TIADA" : catVal,
+        dob: dobVal,
+        age: dobVal === "TIADA" ? "TIADA" : calculateAgeLabel(dobVal, refYear),
+        year: extractYearLabel(dobVal, String(refYear)),
+        cawangan: cawanganVal,
+        bahagian: bahagianVal,
+        pdm: pdmVal,
+        phone: phoneVal,
+        status: "BELUM DIHANTAR"
+      };
 
-      if (editId) {
-        state.members = state.members.map((m) =>
-          m.id === editId ? { ...m, name, icNo, pdm, birthDate: normalizedBirth, phone } : m
-        );
-        showToast('Rekod ahli berjaya dikemas kini.');
+      if (editingMemberId) {
+        const idx = state.members.findIndex((m) => m.id === editingMemberId);
+        if (idx !== -1) {
+          recordObj.status = state.members[idx].status || "BELUM DIHANTAR";
+          state.members[idx] = recordObj;
+        }
       } else {
-        const newMember = {
-          id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          name,
-          icNo,
-          pdm,
-          birthDate: normalizedBirth,
-          phone
-        };
-        state.members.unshift(newMember);
-        state.selectedMemberId = newMember.id;
-        showToast('Ahli baharu berjaya ditambah.');
+        state.members.push(recordObj);
       }
 
-      state.members = repairMemberBirthDates(state.members);
-      saveMembers();
+      state.activeMemberId = recordObj.id;
+      saveAll();
+      refreshUI();
       closeMemberModal();
-      refreshDashboard();
-      renderMembersTable();
-      renderCalendar();
-      populateStudioMemberSelect();
+      notify("REKOD AHLI BERJAYA DISIMPAN");
+    }
+
+    function deleteMemberRecord(id) {
+      state.members = state.members.filter((m) => m.id !== id);
+      if (state.activeMemberId === id) {
+        state.activeMemberId = state.members[0]?.id || null;
+      }
+      saveAll();
+      refreshUI();
+      notify("REKOD TELAH DIPADAM");
+    }
+
+    function renderMembersTable() {
+      const tbody = document.getElementById("membersTableBody");
+      if (!tbody) return;
+
+      const q = upperTrim(document.getElementById("memberSearchInput")?.value || "");
+      const catFilter = upperTrim(document.getElementById("memberCategoryFilter")?.value || "ALL");
+
+      const list = state.members.filter((m) => {
+        const mCat = upperTrim(m.cat);
+        const matchCat =
+          catFilter === "ALL" ||
+          (catFilter === "BUKAN AHLI / TIADA" ? !["G", "W", "Y", "P"].includes(mCat) : mCat === catFilter);
+        const matchText =
+          !q ||
+          upperTrim(m.name).includes(q) ||
+          upperTrim(m.memberNo).includes(q) ||
+          upperTrim(m.cawangan).includes(q) ||
+          upperTrim(m.bahagian).includes(q) ||
+          upperTrim(m.pdm).includes(q);
+        return matchCat && matchText;
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center text-xs font-extrabold text-slate-400 uppercase">TIADA REKOD DITEMUI</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((m) => `
+        <tr class="hover:bg-slate-50/90">
+          <td class="py-3 px-4 text-slate-700">${esc(m.memberNo || "TIADA")}</td>
+          <td class="py-3 px-4 text-slate-900">${esc(m.name)}</td>
+          <td class="py-3 px-4 text-rose-700">${esc(m.cat || "TIADA")}</td>
+          <td class="py-3 px-4 text-slate-700">${esc(m.dob || "TIADA")} • ${esc(m.age || "TIADA")} • ${esc(m.year || getActiveCalendarYear())}</td>
+          <td class="py-3 px-4 text-slate-700">${esc(m.cawangan || "TIADA")} / ${esc(m.bahagian || "TIADA")}</td>
+          <td class="py-3 px-4">
+            <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase ${upperTrim(m.status) === "DIHANTAR" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+              ${esc(m.status || "BELUM DIHANTAR")}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+            <button type="button" onclick="loadMemberIntoStudio('${m.id}')" class="rounded-lg bg-rose-700 hover:bg-rose-800 text-white px-2.5 py-1 text-[10px] font-extrabold uppercase cursor-pointer">
+              KAD A4
+            </button>
+            <button type="button" onclick="openMemberModal('${m.id}')" class="rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1 text-[10px] font-extrabold uppercase cursor-pointer">
+              EDIT
+            </button>
+            <button type="button" onclick="deleteMemberRecord('${m.id}')" class="rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-700 px-2.5 py-1 text-[10px] font-extrabold uppercase cursor-pointer">
+              PADAM
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function loadMemberIntoStudio(id) {
+      const rec = state.members.find((m) => m.id === id);
+      if (!rec) return;
+      const refYear = getActiveCalendarYear();
+      state.activeMemberId = rec.id;
+      state.draft.phone = upperTrim(rec.phone || "");
+      state.draft.memberNo = upperTrim(rec.memberNo || "TIADA");
+      state.draft.name = upperTrim(rec.name || "NAMA PENERIMA");
+      state.draft.cat = upperTrim(rec.cat || "TIADA");
+      state.draft.dob = upperTrim(rec.dob || "");
+      state.draft.age = rec.dob && rec.dob !== "TIADA" ? calculateAgeLabel(rec.dob, refYear) : (upperTrim(rec.age) || "TIADA");
+      state.draft.year = extractYearLabel(rec.dob, String(refYear));
+      state.draft.cawangan = upperTrim(rec.cawangan || "TIADA");
+      state.draft.bahagian = upperTrim(rec.bahagian || "TIADA");
+      state.draft.pdm = formatPdmOrDefault(rec.pdm);
+      saveAll();
+      switchSection("studio");
+    }
+
+    function onSelectStudioMember() {
+      const sel = document.getElementById("studioMemberDropdown");
+      if (!sel || !sel.value) return;
+      loadMemberIntoStudio(sel.value);
+    }
+
+    function syncStudioForm() {
+      const sel = document.getElementById("studioMemberDropdown");
+      if (sel) {
+        if (state.members.length === 0) {
+          sel.innerHTML = `<option value="">TIADA REKOD AHLI TERSIMPAN</option>`;
+        } else {
+          sel.innerHTML = state.members.map((m) => `
+            <option value="${m.id}" ${m.id === state.activeMemberId ? "selected" : ""}>
+              ${esc(m.name)} (${esc(m.dob || "TIADA")})
+            </option>
+          `).join("");
+        }
+      }
+
+      const d = state.draft || INITIAL_STATE.draft;
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) {
+          el.value = upper(val);
+        }
+      };
+
+      setVal("inputCardTheme", (d.theme || "crimson").toLowerCase());
+      setVal("inputCardPhone", d.phone || "");
+      setVal("inputCardMemberNo", d.memberNo || "TIADA");
+      setVal("inputCardName", d.name || "NAMA PENERIMA");
+      setVal("inputCardCat", d.cat || "TIADA");
+      setVal("inputCardDob", d.dob || "");
+      setVal("inputCardAge", d.age || "TIADA");
+      setVal("inputCardYear", d.year || String(getActiveCalendarYear()));
+      setVal("inputCardCawangan", d.cawangan || "TIADA");
+      setVal("inputCardBahagian", d.bahagian || "TIADA");
+      setVal("inputCardPdm", formatPdmOrDefault(d.pdm));
+      setVal("inputCardHeadline", d.headline || "SELAMAT HARI LAHIR");
+      setVal("inputCardWish", d.wish || INITIAL_STATE.draft.wish);
+      setVal("inputCardSender", d.sender || INITIAL_STATE.draft.sender);
+
       renderCardPreview();
     }
 
-    function deleteMember(memberId) {
-      state.members = state.members.filter((m) => m.id !== memberId);
-      saveMembers();
-      refreshDashboard();
-      renderMembersTable();
-      renderCalendar();
-      populateStudioMemberSelect();
-      renderCardPreview();
-      showToast('Rekod ahli dipadam.');
+    function applyQuickWish() {
+      const preset = document.getElementById("presetWishSelect");
+      const val = upperTrim(preset?.value || "");
+      if (!val) return;
+      const wishInput = document.getElementById("inputCardWish");
+      if (wishInput) wishInput.value = val;
+      if (preset) preset.value = "";
+      updateStudioDraft();
     }
 
-    function handleCsvUpload(event) {
-      const file = event.target.files?.[0];
+    function updateStudioDraft() {
+      const getVal = (id, fallback = "") => upper(document.getElementById(id)?.value ?? fallback);
+      const refYear = getActiveCalendarYear();
+      const dobVal = upperTrim(getVal("inputCardDob", ""));
+      const manualAge = upperTrim(getVal("inputCardAge", ""));
+      const computedAge = dobVal && dobVal !== "TIADA" ? calculateAgeLabel(dobVal, refYear) : "TIADA";
+
+      state.draft = {
+        theme: (document.getElementById("inputCardTheme")?.value || "crimson").toLowerCase(),
+        phone: upperTrim(getVal("inputCardPhone", "")),
+        memberNo: upperTrim(getVal("inputCardMemberNo", "TIADA")) || "TIADA",
+        name: upperTrim(getVal("inputCardName", "NAMA PENERIMA")) || "NAMA PENERIMA",
+        cat: upperTrim(getVal("inputCardCat", "TIADA")) || "TIADA",
+        dob: dobVal,
+        age: computedAge !== "TIADA" ? computedAge : (manualAge || "TIADA"),
+        year: upperTrim(getVal("inputCardYear", String(refYear))) || String(refYear),
+        cawangan: upperTrim(getVal("inputCardCawangan", "TIADA")) || "TIADA",
+        bahagian: upperTrim(getVal("inputCardBahagian", "TIADA")) || "TIADA",
+        pdm: formatPdmOrDefault(getVal("inputCardPdm", DEFAULT_PDM_NAME)),
+        headline: upperTrim(getVal("inputCardHeadline", "SELAMAT HARI LAHIR")) || "SELAMAT HARI LAHIR",
+        wish: getVal("inputCardWish", INITIAL_STATE.draft.wish),
+        sender: getVal("inputCardSender", INITIAL_STATE.draft.sender)
+      };
+
+      saveAll();
+      renderCardPreview();
+    }
+
+    function renderCardPreview() {
+      const d = state.draft || INITIAL_STATE.draft;
+      const allowedThemes = ["crimson", "royal-gold", "sapphire", "emerald"];
+      const theme = allowedThemes.includes(d.theme) ? d.theme : "crimson";
+
+      const wrapper = document.getElementById("a4ThemeWrapper");
+      if (wrapper) {
+        wrapper.className = `a4-sheet theme-${theme}`;
+      }
+
+      const displayYear = upperTrim(d.year) || String(getActiveCalendarYear());
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+
+      setTxt("previewBannerYear", displayYear);
+      setTxt("previewCardHeadline", upperTrim(d.headline) || "SELAMAT HARI LAHIR");
+      setTxt("previewCardName", upperTrim(d.name) || "NAMA PENERIMA");
+      setTxt("previewCardDob", upperTrim(d.dob) || "TIADA");
+      setTxt("previewCardAge", upperTrim(d.age) || "TIADA");
+      setTxt("previewCardYear", displayYear);
+      setTxt("previewCardMemberNo", upperTrim(d.memberNo) || "TIADA");
+      setTxt("previewCardCat", upperTrim(d.cat) || "TIADA");
+      setTxt("previewCardCawangan", upperTrim(d.cawangan) || "TIADA");
+      setTxt("previewCardBahagian", upperTrim(d.bahagian) || "TIADA");
+      setTxt("previewCardPdm", formatPdmOrDefault(d.pdm));
+      setTxt("previewCardWish", upper(d.wish) || INITIAL_STATE.draft.wish);
+      setTxt("previewCardSender", upper(d.sender) || INITIAL_STATE.draft.sender);
+      syncLogos();
+    }
+
+    function markCardSent() {
+      const rec = state.members.find((m) => m.id === state.activeMemberId);
+      if (!rec) {
+        notify("SILA PILIH REKOD AHLI TERLEBIH DAHULU");
+        return;
+      }
+      rec.status = "DIHANTAR";
+      saveAll();
+      renderDashboardSection();
+      renderMembersTable();
+      notify("STATUS KAD DIREKODKAN SEBAGAI DIHANTAR");
+    }
+
+    async function downloadCardPng() {
+      try {
+        const sheet = document.querySelector("#printableA4Area .a4-sheet");
+        if (!sheet || typeof html2canvas !== "function") {
+          notify("FUNGSI MUAT TURUN PNG TIDAK TERSEDIA");
+          return;
+        }
+        notify("SEDANG MENJANA IMEJ KAD PNG...");
+        const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+        const link = document.createElement("a");
+        const safeName = (upperTrim(state.draft.name) || "KAD_HARI_LAHIR").replace(/[^A-Z0-9_-]/g, "_");
+        link.download = `${safeName}_${getActiveCalendarYear()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        notify("KAD PNG BERJAYA DIMUAT TURUN");
+      } catch (err) {
+        console.error(err);
+        notify("GAGAL MENJANA IMEJ PNG");
+      }
+    }
+
+    function normalizeWhatsAppPhone(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "60" + digits.slice(1);
+      return digits;
+    }
+
+    function openWhatsAppEmpty() {
+      const phone = normalizeWhatsAppPhone(state.draft.phone);
+      const url = phone ? `https://wa.me/${phone}` : "https://wa.me/";
+      window.open(url, "_blank", "noopener,noreferrer");
+      notify("WHATSAPP DIBUKA (MOD KOSONG / LAMPIR PNG)");
+    }
+
+    function openWhatsAppTextOnly() {
+      const d = state.draft || INITIAL_STATE.draft;
+      const lines = [
+        `*${upperTrim(d.headline) || "SELAMAT HARI LAHIR"}*`,
+        `NAMA: ${upperTrim(d.name) || "NAMA PENERIMA"}`,
+        `TAHUN: ${upperTrim(d.year) || String(getActiveCalendarYear())}`,
+        "",
+        upper(d.wish || INITIAL_STATE.draft.wish),
+        "",
+        `DARIPADA: ${upper(d.sender || INITIAL_STATE.draft.sender)}`
+      ].join("\n");
+      const phone = normalizeWhatsAppPhone(d.phone);
+      const encoded = encodeURIComponent(lines);
+      const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function setCalMode(mode) {
+      calMode = mode === "MONTH" ? "MONTH" : "YEAR";
+      const btnY = document.getElementById("calTabYear");
+      const btnM = document.getElementById("calTabMonth");
+      const gridY = document.getElementById("calYearGrid");
+      const boxM = document.getElementById("calMonthBox");
+
+      if (calMode === "YEAR") {
+        if (btnY) btnY.className = "rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-extrabold uppercase cursor-pointer";
+        if (btnM) btnM.className = "rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 text-xs font-extrabold uppercase cursor-pointer";
+        if (gridY) gridY.classList.remove("hidden");
+        if (boxM) boxM.classList.add("hidden");
+      } else {
+        if (btnM) btnM.className = "rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-extrabold uppercase cursor-pointer";
+        if (btnY) btnY.className = "rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 text-xs font-extrabold uppercase cursor-pointer";
+        if (gridY) gridY.classList.add("hidden");
+        if (boxM) boxM.classList.remove("hidden");
+      }
+      renderCalendarSection();
+    }
+
+    function openMonthView(idx) {
+      calMonthIdx = idx;
+      calSelectedDay = null;
+      setCalMode("MONTH");
+    }
+
+    function stepCalMonth(delta) {
+      calMonthIdx = (calMonthIdx + delta + 12) % 12;
+      calSelectedDay = null;
+      renderCalendarSection();
+    }
+
+    function selectCalDay(day) {
+      calSelectedDay = day;
+      renderCalendarSection();
+    }
+
+    function resetCalDaySelection() {
+      calSelectedDay = null;
+      renderCalendarSection();
+    }
+
+    function renderCalendarSection() {
+      const MONTHS = [
+        "JANUARI", "FEBRUARI", "MAC", "APRIL", "MEI", "JUN",
+        "JULAI", "OGOS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DISEMBER"
+      ];
+      const activeYear = getActiveCalendarYear();
+      syncCalendarYearSelectOptions();
+
+      const heading = document.getElementById("calSectionHeading");
+      if (heading) {
+        heading.textContent = `KALENDAR SAMBUTAN HARI LAHIR • TAHUN ${activeYear}`;
+      }
+
+      const yearGrid = document.getElementById("calYearGrid");
+      if (yearGrid) {
+        yearGrid.innerHTML = MONTHS.map((mName, idx) => {
+          const cnt = state.members.filter((m) => {
+            const p = parseDobParts(m.dob);
+            return p && p.monthIndex === idx;
+          }).length;
+          return `
+            <button type="button" onclick="openMonthView(${idx})" class="text-left rounded-2xl bg-white hover:border-rose-300 p-5 border border-slate-200 shadow-sm transition cursor-pointer">
+              <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase">
+                <span>${mName}</span>
+                <span class="text-rose-600">${activeYear}</span>
+              </div>
+              <p class="text-lg font-extrabold text-slate-900 mt-2 uppercase">${cnt} <span class="text-xs font-bold text-slate-500">PENERIMA</span></p>
+            </button>
+          `;
+        }).join("");
+      }
+
+      if (calMode === "MONTH") {
+        const monthLabel = document.getElementById("calActiveMonthLabel");
+        if (monthLabel) monthLabel.textContent = `${MONTHS[calMonthIdx]} ${activeYear}`;
+
+        const daysGrid = document.getElementById("calDaysGrid");
+        if (daysGrid) {
+          const firstDow = new Date(activeYear, calMonthIdx, 1).getDay();
+          const totalDays = new Date(activeYear, calMonthIdx + 1, 0).getDate();
+          let html = "";
+          for (let i = 0; i < firstDow; i++) {
+            html += `<div class="h-14 rounded-xl bg-slate-50 border border-slate-100"></div>`;
+          }
+          for (let d = 1; d <= totalDays; d++) {
+            const count = state.members.filter((m) => {
+              const p = parseDobParts(m.dob);
+              return p && p.monthIndex === calMonthIdx && p.day === d;
+            }).length;
+            const activeDay = calSelectedDay === d;
+            html += `
+              <button type="button" onclick="selectCalDay(${d})" class="h-14 rounded-xl border p-1.5 flex flex-col justify-between items-start transition cursor-pointer ${activeDay ? "border-rose-600 bg-rose-50" : "border-slate-200 bg-white hover:bg-slate-50"}">
+                <span class="text-xs font-extrabold text-slate-900">${d}</span>
+                ${count > 0 ? `<span class="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">${count}</span>` : `<span class="text-[10px] font-bold text-slate-300">-</span>`}
+              </button>
+            `;
+          }
+          daysGrid.innerHTML = html;
+        }
+
+        const btnReset = document.getElementById("btnResetCalDay");
+        const selTitle = document.getElementById("calSelectedTitle");
+        const listEl = document.getElementById("calMembersList");
+
+        const matches = state.members.filter((m) => {
+          const p = parseDobParts(m.dob);
+          if (!p || p.monthIndex !== calMonthIdx) return false;
+          if (calSelectedDay !== null) return p.day === calSelectedDay;
+          return true;
+        });
+
+        if (btnReset) btnReset.classList.toggle("hidden", calSelectedDay === null);
+        if (selTitle) {
+          selTitle.textContent = calSelectedDay !== null
+            ? `SENARAI PENERIMA — ${calSelectedDay} ${MONTHS[calMonthIdx]} ${activeYear} (${matches.length})`
+            : `SENARAI PENERIMA — ${MONTHS[calMonthIdx]} ${activeYear} (${matches.length})`;
+        }
+
+        if (listEl) {
+          if (matches.length === 0) {
+            listEl.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-bold text-slate-400 uppercase">TIADA PENERIMA PADA TARIKH DIPILIH.</div>`;
+          } else {
+            listEl.innerHTML = matches.map((m) => `
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div>
+                  <p class="text-xs font-extrabold text-slate-900 uppercase">${esc(m.name)}</p>
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">${esc(m.dob || "TIADA")} • ${esc(m.cawangan || "TIADA")} • KATEGORI: ${esc(m.cat || "TIADA")}</p>
+                </div>
+                <button type="button" onclick="loadMemberIntoStudio('${m.id}')" class="rounded-lg bg-rose-700 hover:bg-rose-800 text-white px-3 py-1.5 text-[10px] font-extrabold uppercase cursor-pointer">
+                  BUAT KAD
+                </button>
+              </div>
+            `).join("");
+          }
+        }
+      }
+    }
+
+    function bindAuthListeners() {
+      const form = document.getElementById("authLoginForm");
+      const btn = document.getElementById("authSubmitBtn");
+      if (form && !form.dataset.boundLogin) {
+        form.dataset.boundLogin = "1";
+        form.addEventListener("submit", submitLogin);
+      }
+      if (btn && !btn.dataset.boundClick) {
+        btn.dataset.boundClick = "1";
+        btn.addEventListener("click", submitLogin);
+      }
+    }
+
+    function parseCsvRows(text, delimiter = ",") {
+      const rows = [];
+      let curRow = [];
+      let curVal = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            curVal += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          curRow.push(curVal);
+          curVal = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          curRow.push(curVal);
+          if (curRow.some((cell) => upperTrim(cell).length > 0)) {
+            rows.push(curRow);
+          }
+          curRow = [];
+          curVal = "";
+        } else {
+          curVal += ch;
+        }
+      }
+      if (curVal.length > 0 || curRow.length > 0) {
+        curRow.push(curVal);
+        if (curRow.some((cell) => upperTrim(cell).length > 0)) {
+          rows.push(curRow);
+        }
+      }
+      return rows;
+    }
+
+    function importCsvFile(event) {
+      const file = event?.target?.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = (e) => {
         try {
-          const text = String(e.target?.result || '');
-          const lines = text.split(/\r?\n/).filter((l) => l.trim());
-          if (lines.length < 2) {
-            showToast('Fail CSV kosong atau tidak sah.');
+          const rawText = String(e.target?.result || "").replace(/\uFEFF/g, "");
+          const sampleLine = rawText.split(/\r?\n/).find((l) => l.trim().length > 0) || "";
+          const delimiter = sampleLine.includes(";") && !sampleLine.includes(",") ? ";" : ",";
+          const rows = parseCsvRows(rawText, delimiter);
+          if (rows.length === 0) {
+            notify("FAIL CSV KOSONG");
             return;
           }
-          const delim = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
-          const headers = parseCsvLine(lines[0], delim).map((h) => h.trim().toLowerCase());
 
-          const idxName = headers.findIndex((h) => h.includes('nama') || h.includes('name'));
-          const idxIc = headers.findIndex((h) => h.includes('kp') || h.includes('ic') || h.includes('nric'));
-          const idxPdm = headers.findIndex((h) => h.includes('pdm') || h.includes('pusat') || h.includes('daerah'));
-          const idxBirth = headers.findIndex((h) => h.includes('lahir') || h.includes('birth') || h.includes('tarikh'));
-          const idxPhone = headers.findIndex((h) => h.includes('tel') || h.includes('phone') || h.includes('hp'));
+          const headers = rows[0].map((h) => upperTrim(h));
+          const findCol = (keywords, fallback = -1) => {
+            for (const kw of keywords) {
+              const idx = headers.findIndex((h) => h === kw || h.includes(kw));
+              if (idx !== -1) return idx;
+            }
+            return fallback;
+          };
 
-          const imported = [];
-          for (let i = 1; i < lines.length; i++) {
-            const cols = parseCsvLine(lines[i], delim);
-            const name = (cols[idxName >= 0 ? idxName : 0] || '').trim();
-            if (!name) continue;
-            const icNo = idxIc >= 0 ? (cols[idxIc] || '').trim() : '';
-            const pdm = idxPdm >= 0 ? (cols[idxPdm] || '').trim() : 'PDM Taman Kenchana';
-            const rawBirth = idxBirth >= 0 ? (cols[idxBirth] || '').trim() : '';
-            const phone = idxPhone >= 0 ? (cols[idxPhone] || '').trim() : '';
-            const birthDate = normalizeDateFlexible(rawBirth) || parseBirthFromIc(icNo) || rawBirth;
+          const noIdx = findCol(["NO. AHLI", "NO AHLI", "AHLI NO", "NO."], -1);
+          const nameIdx = findCol(["NAMA", "NAME", "PENERIMA"], 0);
+          const catIdx = findCol(["KATEGORI", "KATOGORI", "CATEGORY", "CAT", "SAYAP"], -1);
+          const dobIdx = findCol(["TARIKH LAHIR", "TARIKH", "DOB", "LAHIR"], -1);
+          const cawIdx = findCol(["CAWANGAN", "BRANCH"], -1);
+          const bahIdx = findCol(["BAHAGIAN"], -1);
+          const pdmIdx = findCol(["PDM"], -1);
+          const phoneIdx = findCol(["WHATSAPP", "TELEFON", "TEL", "HP", "PHONE", "NO. TEL"], -1);
 
-            imported.push({
-              id: `csv-${Date.now()}-${i}`,
-              name,
-              icNo,
-              pdm: pdm || 'PDM Taman Kenchana',
-              birthDate,
-              phone
+          const hasHeader = headers.some((h) =>
+            h.includes("NAMA") || h.includes("NAME") || h.includes("KATEGORI") || h.includes("TARIKH") || h.includes("AHLI")
+          );
+          const startIdx = hasHeader ? 1 : 0;
+          const refYear = getActiveCalendarYear();
+          let added = 0;
+
+          for (let r = startIdx; r < rows.length; r++) {
+            const cols = rows[r];
+            const nameVal = upperTrim(cols[nameIdx] ?? cols[0] ?? "");
+            if (!nameVal) continue;
+
+            const rawCat = catIdx >= 0 ? cols[catIdx] : "";
+            const catVal = resolveCategory(rawCat, cols);
+            const nonMember = isNonMemberCategory(catVal);
+            const dobVal = formatFieldOrTiada(dobIdx >= 0 ? cols[dobIdx] : "");
+            const memberNoVal = normalizeMemberNo(noIdx >= 0 ? cols[noIdx] : "", catVal);
+            const cawVal = formatFieldOrTiada(cawIdx >= 0 ? cols[cawIdx] : "", nonMember);
+            const bahVal = formatFieldOrTiada(bahIdx >= 0 ? cols[bahIdx] : "", nonMember);
+            const pdmVal = formatPdmOrDefault(pdmIdx >= 0 ? cols[pdmIdx] : "");
+            const phoneVal = upperTrim(phoneIdx >= 0 ? cols[phoneIdx] : "");
+
+            state.members.push({
+              id: "CSV_" + Date.now() + "_" + r + "_" + Math.random().toString(36).slice(2, 5).toUpperCase(),
+              memberNo: memberNoVal,
+              name: nameVal,
+              cat: nonMember ? "TIADA" : catVal,
+              dob: dobVal,
+              age: dobVal === "TIADA" ? "TIADA" : calculateAgeLabel(dobVal, refYear),
+              year: extractYearLabel(dobVal, String(refYear)),
+              cawangan: cawVal,
+              bahagian: bahVal,
+              pdm: pdmVal,
+              phone: phoneVal,
+              status: "BELUM DIHANTAR"
             });
+            added++;
           }
 
-          state.members = repairMemberBirthDates(imported);
-          saveMembers();
-          refreshDashboard();
-          renderMembersTable();
-          renderCalendar();
-          populateStudioMemberSelect();
-          renderCardPreview();
-          showToast(`${state.members.length} rekod ahli berjaya diimport dari CSV.`);
+          if (added > 0 && !state.activeMemberId) {
+            state.activeMemberId = state.members[0].id;
+          }
+
+          saveAll();
+          refreshUI();
+          notify(`${added} REKOD CSV BERJAYA DIIMPORT`);
         } catch (err) {
-          console.error('Ralat import CSV:', err);
-          showToast('Gagal membaca fail CSV.');
+          console.error("RALAT IMPORT CSV:", err);
+          notify("GAGAL MEMBACA FAIL CSV");
+        } finally {
+          if (event && event.target) event.target.value = "";
         }
-        event.target.value = '';
       };
       reader.readAsText(file);
     }
 
-    function parseCsvLine(line, delimiter) {
-      const result = [];
-      let current = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === delimiter && !inQuotes) {
-          result.push(current);
-          current = '';
-        } else {
-          current += ch;
+    function uploadCustomLogo(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const res = String(e.target?.result || "");
+        if (res) {
+          state.logo = res;
+          saveAll();
+          syncLogos();
+          notify("LOGO UTAMA DIKEMAS KINI");
         }
-      }
-      result.push(current);
-      return result;
+      };
+      reader.readAsDataURL(file);
+      if (event && event.target) event.target.value = "";
     }
 
-    function exportBackupJson() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        members: state.members,
-        history: state.history,
-        logoDataUrl: state.logoDataUrl
+    function uploadSenderLogo(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const res = String(e.target?.result || "");
+        if (res) {
+          state.senderLogo = res;
+          saveAll();
+          syncLogos();
+          notify("LOGO PENGHANTAR DIKEMAS KINI");
+        }
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      reader.readAsDataURL(file);
+      if (event && event.target) event.target.value = "";
+    }
+
+    function downloadBackupFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `sandaran-pdm-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `SANDARAN_KAD_${getActiveCalendarYear()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Fail sandaran JSON berjaya dimuat turun.');
+      notify("FAIL SANDARAN DIMUAT TURUN");
     }
 
-    function handleJsonRestore(event) {
-      const file = event.target.files?.[0];
+    function restoreBackupFile(event) {
+      const file = event?.target?.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = (e) => {
         try {
-          const parsed = JSON.parse(String(e.target?.result || '{}'));
-          const list = Array.isArray(parsed) ? parsed : parsed.members;
-          if (!Array.isArray(list)) {
-            showToast('Format fail JSON tidak dikenali.');
-            return;
-          }
-          state.members = repairMemberBirthDates(list);
-          if (Array.isArray(parsed.history)) {
-            state.history = parsed.history;
-            saveHistory();
-          }
-          if (parsed.logoDataUrl) {
-            state.logoDataUrl = parsed.logoDataUrl;
-            try { localStorage.setItem(STORAGE_KEYS.LOGO, state.logoDataUrl); } catch (_) {}
-          }
-          saveMembers();
-          refreshDashboard();
-          renderMembersTable();
-          renderCalendar();
-          populateStudioMemberSelect();
-          renderCardPreview();
-          renderTatapanLogo();
-          showToast(`${state.members.length} rekod berjaya dipulihkan daripada JSON.`);
+          const parsed = JSON.parse(String(e.target?.result || "{}"));
+          hydrateState(parsed);
+          saveAll();
+          renderAuthGate();
+          notify("DATA SANDARAN DIPULIHKAN");
         } catch (err) {
-          console.error('Ralat pulih JSON:', err);
-          showToast('Gagal membaca fail JSON.');
+          notify("FAIL SANDARAN TIDAK SAH");
+        } finally {
+          if (event && event.target) event.target.value = "";
         }
-        event.target.value = '';
       };
       reader.readAsText(file);
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function resetSystemData() {
+      state.members = [];
+      state.activeMemberId = null;
+      saveAll();
+      refreshUI();
+      notify("SEMUA REKOD TELAH DIKOSONGKAN");
     }
 
-    window.onload = function () {
-      try {
-        loadAppState();
-        const todayMatch = state.members.find((m) => isBirthdayToday(m.birthDate));
-        if (todayMatch) state.selectedMemberId = todayMatch.id;
-        const msgEl = document.getElementById('cardMessageInput');
-        if (msgEl && !msgEl.value.trim()) msgEl.value = MESSAGE_TEMPLATES.formal;
-
-        const calSelect = document.getElementById('calendarMonthSelect');
-        if (calSelect) calSelect.value = String(new Date().getMonth() + 1);
-
-        refreshDashboard();
-        renderMembersTable();
-        renderCalendar();
-        populateStudioMemberSelect();
-        renderCardPreview();
-        renderTatapanLogo();
-
-        document.querySelectorAll('.badge').forEach((badge) => {
-          if (!badge.closest('.view-section')) {
-            badge.style.cursor = 'pointer';
-            badge.title = 'Klik untuk ke Kalendar Tahunan';
-            badge.addEventListener('click', () => switchView('calendar'));
-          }
-        });
-      } catch (err) {
-        console.error('Ralat inisialisasi aplikasi:', err);
-      }
-    };
+    window.addEventListener("DOMContentLoaded", () => {
+      bindAuthListeners();
+      loadLocal();
+      renderAuthGate();
+      refreshUI();
+      switchSection("dashboard");
+    });
   </script>
 </body>
 </html>
