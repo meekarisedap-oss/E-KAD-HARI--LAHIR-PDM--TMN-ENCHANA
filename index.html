@@ -527,17 +527,32 @@
           if (this.ready && !forceRetry) return true;
           if (typeof __firebase_config === "undefined" || !__firebase_config) return false;
           const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
-          const app = initializeApp(cfg, forceRetry ? `retry_${Date.now()}` : "[DEFAULT]");
-          const auth = getAuth(app);
-          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
+          const appName = forceRetry ? `portal_${Date.now()}` : "[DEFAULT]";
+          const app = initializeApp(cfg, appName);
+          const db = getFirestore(app);
+          const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "portal-kad-lahir-2027";
+          const targetDoc = doc(db, "artifacts", appId, "public", "data", "kad_2027_state");
+
+          let authOk = false;
+          let authErrCode = "";
+          try {
+            const auth = getAuth(app);
+            if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+            authOk = true;
+          } catch (authErr) {
+            authErrCode = String(authErr?.code || authErr?.message || "AUTH_RALAT").toUpperCase();
           }
-          this.db = getFirestore(app);
-          this.appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "portal-kad-lahir-2027";
+
+          await getDoc(targetDoc);
+
+          this.db = db;
+          this.appId = appId;
           this.ready = true;
-          this.lastError = "";
+          this.lastError = authOk ? "" : authErrCode;
 
           const statusEl = document.getElementById("cloudSyncStatusLabel");
           if (statusEl) {
@@ -545,7 +560,10 @@
             statusEl.className = "text-[9px] font-extrabold text-emerald-400 truncate mt-0.5 uppercase";
           }
           if (typeof window.updateSystemHealthBar === "function") {
-            window.updateSystemHealthBar("FIRESTORE AKTIF", true, "DISINKRONKAN KE FIRESTORE AWAN");
+            const noteMsg = authOk
+              ? "DISINKRONKAN KE FIRESTORE AWAN"
+              : "FIRESTORE AKTIF (AKSES TERUS TANPA AUTH)";
+            window.updateSystemHealthBar("FIRESTORE AKTIF", true, noteMsg);
           }
           await this.pull();
           return true;
@@ -837,21 +855,31 @@
     window.hydrateState = function(parsed) {
       if (!parsed || typeof parsed !== "object") return;
       const refYear = getReferenceYear();
+      const incomingMembers = Array.isArray(parsed.members) ? parsed.members : [];
+      const currentMembers = Array.isArray(state.members) ? state.members : [];
+      const mergedMembers = incomingMembers.length > 0 ? incomingMembers : currentMembers;
+
       state = {
         ...structuredClone(INITIAL_STATE),
         ...parsed,
-        calendarYear: parseInt(parsed.calendarYear, 10) || refYear,
-        logo: parsed.logo || DEFAULT_LOGO_MAIN,
-        senderLogo: parsed.senderLogo || DEFAULT_LOGO_SENDER,
+        session: state.session || parsed.session || null,
+        calendarYear: parseInt(parsed.calendarYear, 10) || state.calendarYear || refYear,
+        logo: parsed.logo || state.logo || DEFAULT_LOGO_MAIN,
+        senderLogo: parsed.senderLogo || state.senderLogo || DEFAULT_LOGO_SENDER,
         draft: {
           ...structuredClone(INITIAL_STATE.draft),
           ...(parsed.draft || {}),
           pdm: formatPdmOrDefault(parsed.draft?.pdm),
           year: String(parsed.draft?.year || parsed.calendarYear || refYear)
         },
-        members: Array.isArray(parsed.members) ? parsed.members : []
+        members: mergedMembers
       };
-      saveAll();
+      try {
+        localStorage.setItem(STORAGE_KEY_2027, JSON.stringify(state));
+        writeSafeArchiveSnapshot();
+      } catch (err) {
+        console.warn("RALAT SIMPAN HYDRATE:", err);
+      }
       renderAuthGate();
       refreshUI();
     };
@@ -985,7 +1013,7 @@
       const badgeEl = document.getElementById("healthCloudBadge");
       const noteEl = document.getElementById("healthCloudNote");
 
-      notify("SEDANG MENYEMAK SAMBUNGAN FIREBASE...");
+      notify("SEDANG MENYEMAK SAMBUNGAN FIRESTORE...");
       const ok = window.cloudSync && typeof window.cloudSync.boot === "function"
         ? await window.cloudSync.boot(true)
         : false;
@@ -998,7 +1026,9 @@
         if (textEl) textEl.textContent = "FIRESTORE AKTIF";
         if (badgeEl) badgeEl.className = "rounded-full bg-emerald-100 text-emerald-800 px-3 py-1";
         if (noteEl) noteEl.textContent = "SAMBUNGAN AWAN AKTIF & SEGERAK";
-        await window.cloudSync.push(state);
+        if (Array.isArray(state.members) && state.members.length > 0) {
+          await window.cloudSync.push(state);
+        }
         notify("AWAN FIRESTORE AKTIF & DISEGERAKKAN");
       } else {
         const errInfo = window.cloudSync?.lastError ? ` • ${window.cloudSync.lastError}` : "";
@@ -1009,7 +1039,7 @@
         if (textEl) textEl.textContent = "MOD TEMPATAN";
         if (badgeEl) badgeEl.className = "rounded-full bg-amber-100 text-amber-800 px-3 py-1";
         if (noteEl) noteEl.textContent = `ARKIB TEMPATAN SELAMAT${errInfo}`;
-        notify(`FIREBASE BELUM AKTIF${errInfo}`);
+        notify(`MOD TEMPATAN AKTIF${errInfo}`);
       }
     }
 
