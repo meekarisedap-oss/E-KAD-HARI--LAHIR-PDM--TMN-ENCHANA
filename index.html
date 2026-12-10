@@ -420,6 +420,97 @@
           <h2 class="text-2xl font-extrabold text-slate-900 uppercase">DIREKTORI SENARAI AHLI</h2>
           <button type="button" onclick="openMemberModal()" class="rounded-xl bg-rose-700 text-white px-4 py-2.5 text-xs font-extrabold uppercase cursor-pointer">+ TAMBAH REKOD</button>
         </div>
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 flex flex-col md:flex-row gap-3">
+          <input id="memberSearchInput" type="text" oninput="renderMembersTable()" placeholder="CARI NAMA, NO. AHLI, CAWANGAN ATAU BAHAGIAN..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold uppercase" />
+          <select id="memberCategoryFilter" onchange="renderMembersTable()" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold uppercase">
+            <option value="ALL">SEMUA KATEGORI</option>
+            <option value="G">G — CAWANGAN</option>
+            <option value="W">W — WANITA</option>
+            <option value="Y">Y — PEMUDA</option>
+            <option value="P">P — PUTERI</option>
+            <option value="BUKAN AHLI / TIADA">BUKAN AHLI / TIADA</option>
+          </select>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b text-[10px] font-extrabold text-slate-600 uppercase">
+                <th class="py-3 px-4">NO. AHLI</th>
+                <th class="py-3 px-4">NAMA</th>
+                <th class="py-3 px-4">KATEGORI</th>
+                <th class="py-3 px-4">LAHIR & UMUR</th>
+                <th class="py-3 px-4">CAWANGAN / BAHAGIAN</th>
+                <th class="py-3 px-4">STATUS</th>
+                <th class="py-3 px-4 text-right">TINDAKAN</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody" class="divide-y divide-slate-100 text-xs font-bold uppercase"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit Rekod Ahli -->
+  <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b">
+        <h3 class="text-base font-extrabold uppercase">REKOD AHLI / PENERIMA</h3>
+        <button type="button" onclick="closeMemberModal()" class="text-xs font-extrabold uppercase cursor-pointer">TUTUP ✕</button>
+      </div>
+      <form onsubmit="saveMemberModal(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NO. AHLI</label>
+            <input id="modalMemberNo" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">KATEGORI</label>
+            <select id="modalMemberCat" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-extrabold uppercase">
+              <option value="G">G — CAWANGAN</option>
+              <option value="W">W — WANITA</option>
+              <option value="Y">Y — PEMUDA</option>
+              <option value="P">P — PUTERI</option>
+              <option value="BUKAN AHLI / TIADA">BUKAN AHLI / TIADA</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA PENUH</label>
+          <input id="modalMemberName" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">TARIKH LAHIR (DD/MM/YYYY)</label>
+            <input id="modalMemberDob" type="text" required placeholder="11/12/1952" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NO. WHATSAPP</label>
+            <input id="modalMemberPhone" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">CAWANGAN</label>
+            <input id="modalMemberCawangan" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">BAHAGIAN</label>
+            <input id="modalMemberBahagian" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-700 mb-1 uppercase">NAMA PDM</label>
+          <input id="modalMemberPdm" type="text" value="PDM TAMAN KENCHANA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeMemberModal()" class="rounded-xl border px-4 py-2 text-xs font-extrabold uppercase cursor-pointer">BATAL</button>
+          <button type="submit" class="rounded-xl bg-rose-700 text-white px-5 py-2 text-xs font-extrabold uppercase cursor-pointer">SIMPAN REKOD</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -468,7 +559,7 @@
           const statusEl = document.getElementById("cloudSyncStatusLabel");
           if (statusEl) {
             statusEl.textContent = "AWAN: MOD TEMPATAN";
-            statusEl.className = "text-[9px] font-extrabold text-rose-300 truncate mt-0.5 uppercase";
+            statusEl.className = "text-[9px] font-extrabold text-amber-300 truncate mt-0.5 uppercase";
           }
           if (typeof window.updateSystemHealthBar === "function") {
             window.updateSystemHealthBar("MOD TEMPATAN", false, `MOD TEMPATAN • ${errCode}`);
@@ -614,6 +705,34 @@
       }
     }
 
+    function stepCalendarYear(delta) {
+      const nextY = getActiveCalendarYear() + delta;
+      if (nextY < 1900 || nextY > 2100) return;
+      state.calendarYear = nextY;
+      if (state.draft) state.draft.year = String(nextY);
+      calSelectedDay = null;
+      saveAll();
+      refreshUI();
+      notify(`KALENDAR TAHUN ${nextY}`);
+    }
+
+    function forceYear2027() {
+      state.calendarYear = 2027;
+      if (state.draft) state.draft.year = "2027";
+      state.members = (state.members || []).map((m) => {
+        const dob = m.dob || "TIADA";
+        return {
+          ...m,
+          year: "2027",
+          age: dob !== "TIADA" ? calculateAgeLabel(dob, 2027) : (m.age || "TIADA")
+        };
+      });
+      calSelectedDay = null;
+      saveAll();
+      refreshUI();
+      notify("TAHUN 2027 TELAH DITETAPKAN");
+    }
+
     function isNonMemberCategory(catVal) {
       const c = upperTrim(catVal);
       return !c || c === "BUKAN AHLI" || c === "BUKAN AHLI / TIADA" || c === "TIADA" || c === "-";
@@ -666,6 +785,7 @@
       }
       return null;
     }
+
     function calculateAgeLabel(dobStr, referenceYear = getReferenceYear()) {
       const p = parseDobParts(dobStr);
       if (!p || !p.year || isNaN(p.year)) return "TIADA";
@@ -684,10 +804,35 @@
     function saveAll() {
       try {
         localStorage.setItem(STORAGE_KEY_2027, JSON.stringify(state));
+        if (window.cloudSync && window.cloudSync.ready) {
+          window.cloudSync.push(state);
+        }
       } catch (err) {
         console.warn("RALAT SIMPAN TEMPATAN:", err);
       }
     }
+
+    window.hydrateState = function(parsed) {
+      if (!parsed || typeof parsed !== "object") return;
+      const refYear = getReferenceYear();
+      state = {
+        ...structuredClone(INITIAL_STATE),
+        ...parsed,
+        calendarYear: parseInt(parsed.calendarYear, 10) || refYear,
+        logo: parsed.logo || DEFAULT_LOGO_MAIN,
+        senderLogo: parsed.senderLogo || DEFAULT_LOGO_SENDER,
+        draft: {
+          ...structuredClone(INITIAL_STATE.draft),
+          ...(parsed.draft || {}),
+          pdm: formatPdmOrDefault(parsed.draft?.pdm),
+          year: String(parsed.draft?.year || parsed.calendarYear || refYear)
+        },
+        members: Array.isArray(parsed.members) ? parsed.members : []
+      };
+      saveAll();
+      renderAuthGate();
+      refreshUI();
+    };
 
     function syncLogos() {
       const mainSrc = state.logo || DEFAULT_LOGO_MAIN;
@@ -736,6 +881,17 @@
       } else if (active === "dashboard") {
         renderDashboardSection();
       }
+    }
+
+    function submitLogin(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      const role = upperTrim(document.getElementById("authRoleInput")?.value || "PENTADBIR UTAMA");
+      const user = upperTrim(document.getElementById("authUserInput")?.value || "ADMIN");
+      state.session = { role, user };
+      saveAll();
+      renderAuthGate();
+      refreshUI();
+      notify("LOG MASUK BERJAYA");
     }
 
     function logoutSystem() {
@@ -824,7 +980,7 @@
         }
         if (textEl) textEl.textContent = "MOD TEMPATAN";
         if (badgeEl) badgeEl.className = "rounded-full bg-amber-100 text-amber-800 px-3 py-1";
-        if (noteEl) noteEl.textContent = "DATA DISIMPAN SELAMAT DI PELAYAR";
+        if (noteEl) noteEl.textContent = "SIMPANAN PELAYAR AKTIF • DATA SELAMAT";
         notify("STATUS AWAN: MOD TEMPATAN AKTIF");
       }
     }
@@ -848,7 +1004,9 @@
           : "rounded-full bg-amber-100 text-amber-800 px-3 py-1";
       }
       if (overrideNote && cloudNoteEl) {
-        cloudNoteEl.textContent = overrideNote;
+        cloudNoteEl.textContent = isCloudActive
+          ? overrideNote
+          : "SIMPANAN PELAYAR AKTIF • DATA SELAMAT";
       }
     };
 
@@ -888,14 +1046,12 @@
       setTxt("sidebarYearBadge", activeYear);
       setTxt("badgeMonthNav", monthName.slice(0, 3));
       setTxt("badgeMembersNav", total);
-      setTxt("sidebarMonthTag", monthName);
-      setTxt("sideStatToday", todayMatches.length);
-      setTxt("sideStatSent", sentMatches.length);
+      setTxt("healthActiveYear", activeYear);
+      setTxt("healthTotalCount", total);
 
       setTxt("dashTotalMembers", total);
       setTxt("dashTodayCount", todayMatches.length);
       setTxt("dashMonthCount", monthMatches.length);
-      setTxt("dashMonthBadge", `BULAN ${monthName}`);
       setTxt("dashSentCount", sentMatches.length);
 
       setTxt("badgeCountG", countG);
@@ -939,6 +1095,460 @@
               </button>
             </div>
           `).join("");
+        }
+      }
+    }
+
+    function openCategoryMembers(catKey) {
+      switchSection("members");
+      const filterEl = document.getElementById("memberCategoryFilter");
+      if (filterEl) filterEl.value = upperTrim(catKey);
+      renderMembersTable();
+    }
+
+    function openMemberModal(memberId = null) {
+      editingMemberId = memberId || null;
+      const modal = document.getElementById("memberModal");
+      if (!modal) return;
+
+      if (editingMemberId) {
+        const rec = state.members.find((m) => m.id === editingMemberId);
+        if (rec) {
+          document.getElementById("modalMemberNo").value = rec.memberNo === "TIADA" ? "" : rec.memberNo;
+          document.getElementById("modalMemberCat").value = ["G", "W", "Y", "P"].includes(rec.cat) ? rec.cat : "BUKAN AHLI / TIADA";
+          document.getElementById("modalMemberName").value = rec.name || "";
+          document.getElementById("modalMemberDob").value = rec.dob === "TIADA" ? "" : rec.dob;
+          document.getElementById("modalMemberPhone").value = rec.phone || "";
+          document.getElementById("modalMemberCawangan").value = rec.cawangan === "TIADA" ? "" : rec.cawangan;
+          document.getElementById("modalMemberBahagian").value = rec.bahagian === "TIADA" ? "" : rec.bahagian;
+          document.getElementById("modalMemberPdm").value = formatPdmOrDefault(rec.pdm);
+        }
+      } else {
+        document.getElementById("modalMemberNo").value = "";
+        document.getElementById("modalMemberCat").value = "G";
+        document.getElementById("modalMemberName").value = "";
+        document.getElementById("modalMemberDob").value = "";
+        document.getElementById("modalMemberPhone").value = "";
+        document.getElementById("modalMemberCawangan").value = "";
+        document.getElementById("modalMemberBahagian").value = "";
+        document.getElementById("modalMemberPdm").value = DEFAULT_PDM_NAME;
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMemberModal() {
+      editingMemberId = null;
+      const modal = document.getElementById("memberModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function saveMemberModal(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      const nameVal = upperTrim(document.getElementById("modalMemberName").value);
+      if (!nameVal) return;
+
+      const rawCat = upperTrim(document.getElementById("modalMemberCat").value);
+      const catVal = resolveCategory(rawCat);
+      const nonMember = isNonMemberCategory(catVal);
+      const memberNoVal = normalizeMemberNo(document.getElementById("modalMemberNo").value, catVal);
+      const dobVal = formatFieldOrTiada(document.getElementById("modalMemberDob").value);
+      const phoneVal = upperTrim(document.getElementById("modalMemberPhone").value);
+      const cawanganVal = formatFieldOrTiada(document.getElementById("modalMemberCawangan").value, nonMember);
+      const bahagianVal = formatFieldOrTiada(document.getElementById("modalMemberBahagian").value, nonMember);
+      const pdmVal = formatPdmOrDefault(document.getElementById("modalMemberPdm").value);
+      const refYear = getReferenceYear();
+
+      const recordObj = {
+        id: editingMemberId || ("M_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6).toUpperCase()),
+        memberNo: memberNoVal,
+        name: nameVal,
+        cat: nonMember ? "TIADA" : catVal,
+        dob: dobVal,
+        age: dobVal === "TIADA" ? "TIADA" : calculateAgeLabel(dobVal, refYear),
+        year: extractYearLabel(dobVal, String(refYear)),
+        cawangan: cawanganVal,
+        bahagian: bahagianVal,
+        pdm: pdmVal,
+        phone: phoneVal,
+        status: "BELUM DIHANTAR"
+      };
+
+      if (editingMemberId) {
+        const idx = state.members.findIndex((m) => m.id === editingMemberId);
+        if (idx !== -1) {
+          recordObj.status = state.members[idx].status || "BELUM DIHANTAR";
+          state.members[idx] = recordObj;
+        }
+      } else {
+        state.members.push(recordObj);
+      }
+
+      state.activeMemberId = recordObj.id;
+      saveAll();
+      refreshUI();
+      closeMemberModal();
+      notify("REKOD AHLI BERJAYA DISIMPAN");
+    }
+
+    function deleteMemberRecord(id) {
+      state.members = state.members.filter((m) => m.id !== id);
+      if (state.activeMemberId === id) {
+        state.activeMemberId = state.members[0]?.id || null;
+      }
+      saveAll();
+      refreshUI();
+      notify("REKOD TELAH DIPADAM");
+    }
+
+    function renderMembersTable() {
+      const tbody = document.getElementById("membersTableBody");
+      if (!tbody) return;
+
+      const q = upperTrim(document.getElementById("memberSearchInput")?.value || "");
+      const catFilter = upperTrim(document.getElementById("memberCategoryFilter")?.value || "ALL");
+
+      const list = state.members.filter((m) => {
+        const mCat = upperTrim(m.cat);
+        const matchCat =
+          catFilter === "ALL" ||
+          (catFilter === "BUKAN AHLI / TIADA" ? !["G", "W", "Y", "P"].includes(mCat) : mCat === catFilter);
+        const matchText =
+          !q ||
+          upperTrim(m.name).includes(q) ||
+          upperTrim(m.memberNo).includes(q) ||
+          upperTrim(m.cawangan).includes(q) ||
+          upperTrim(m.bahagian).includes(q) ||
+          upperTrim(m.pdm).includes(q);
+        return matchCat && matchText;
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center text-xs font-extrabold text-slate-400 uppercase">TIADA REKOD DITEMUI</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((m) => `
+        <tr class="hover:bg-slate-50/90">
+          <td class="py-3 px-4 text-slate-700">${esc(m.memberNo || "TIADA")}</td>
+          <td class="py-3 px-4 text-slate-900">${esc(m.name)}</td>
+          <td class="py-3 px-4 text-rose-700">${esc(m.cat || "TIADA")}</td>
+          <td class="py-3 px-4 text-slate-700">${esc(m.dob || "TIADA")} • ${esc(m.age || "TIADA")}</td>
+          <td class="py-3 px-4 text-slate-700">${esc(m.cawangan || "TIADA")} / ${esc(m.bahagian || "TIADA")}</td>
+          <td class="py-3 px-4">
+            <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase ${upperTrim(m.status) === "DIHANTAR" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+              ${esc(m.status || "BELUM DIHANTAR")}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+            <button type="button" onclick="loadMemberIntoStudio('${m.id}')" class="rounded-lg bg-rose-700 hover:bg-rose-800 text-white px-2.5 py-1 text-[10px] font-extrabold uppercase cursor-pointer">KAD A4</button>
+            <button type="button" onclick="openMemberModal('${m.id}')" class="rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1 text-[10px] font-extrabold uppercase cursor-pointer">EDIT</button>
+            <button type="button" onclick="deleteMemberRecord('${m.id}')" class="rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-700 px-2.5 py-1 text-[10px] font-extrabold uppercase cursor-pointer">PADAM</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function loadMemberIntoStudio(id) {
+      const rec = state.members.find((m) => m.id === id);
+      if (!rec) return;
+      const refYear = getReferenceYear();
+      state.activeMemberId = rec.id;
+      state.draft.phone = upperTrim(rec.phone || "");
+      state.draft.memberNo = upperTrim(rec.memberNo || "TIADA");
+      state.draft.name = upperTrim(rec.name || "NAMA PENERIMA");
+      state.draft.cat = upperTrim(rec.cat || "TIADA");
+      state.draft.dob = upperTrim(rec.dob || "");
+      state.draft.age = rec.dob && rec.dob !== "TIADA" ? calculateAgeLabel(rec.dob, refYear) : (upperTrim(rec.age) || "TIADA");
+      state.draft.year = extractYearLabel(rec.dob, String(refYear));
+      state.draft.cawangan = upperTrim(rec.cawangan || "TIADA");
+      state.draft.bahagian = upperTrim(rec.bahagian || "TIADA");
+      state.draft.pdm = formatPdmOrDefault(rec.pdm);
+      saveAll();
+      switchSection("studio");
+    }
+
+    function onSelectStudioMember() {
+      const sel = document.getElementById("studioMemberDropdown");
+      if (!sel || !sel.value) return;
+      loadMemberIntoStudio(sel.value);
+    }
+
+    function syncStudioForm() {
+      const sel = document.getElementById("studioMemberDropdown");
+      if (sel) {
+        if (state.members.length === 0) {
+          sel.innerHTML = `<option value="">TIADA REKOD AHLI TERSIMPAN</option>`;
+        } else {
+          sel.innerHTML = state.members.map((m) => `
+            <option value="${m.id}" ${m.id === state.activeMemberId ? "selected" : ""}>
+              ${esc(m.name)} (${esc(m.dob || "TIADA")})
+            </option>
+          `).join("");
+        }
+      }
+
+      const d = state.draft || INITIAL_STATE.draft;
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) {
+          el.value = upper(val);
+        }
+      };
+
+      setVal("inputCardTheme", (d.theme || "crimson").toLowerCase());
+      setVal("inputCardPhone", d.phone || "");
+      setVal("inputCardMemberNo", d.memberNo || "TIADA");
+      setVal("inputCardName", d.name || "NAMA PENERIMA");
+      setVal("inputCardCat", d.cat || "TIADA");
+      setVal("inputCardDob", d.dob || "");
+      setVal("inputCardAge", d.age || "TIADA");
+      setVal("inputCardYear", d.year || String(getReferenceYear()));
+      setVal("inputCardCawangan", d.cawangan || "TIADA");
+      setVal("inputCardBahagian", d.bahagian || "TIADA");
+      setVal("inputCardPdm", formatPdmOrDefault(d.pdm));
+      setVal("inputCardHeadline", d.headline || "SELAMAT HARI LAHIR");
+      setVal("inputCardWish", d.wish || INITIAL_STATE.draft.wish);
+      setVal("inputCardSender", d.sender || INITIAL_STATE.draft.sender);
+
+      renderCardPreview();
+    }
+
+    function updateStudioDraft() {
+      const getVal = (id, fallback = "") => upper(document.getElementById(id)?.value ?? fallback);
+      const refYear = getReferenceYear();
+      const dobVal = upperTrim(getVal("inputCardDob", ""));
+      const manualAge = upperTrim(getVal("inputCardAge", ""));
+      const computedAge = dobVal && dobVal !== "TIADA" ? calculateAgeLabel(dobVal, refYear) : "TIADA";
+
+      state.draft = {
+        theme: (document.getElementById("inputCardTheme")?.value || "crimson").toLowerCase(),
+        phone: upperTrim(getVal("inputCardPhone", "")),
+        memberNo: upperTrim(getVal("inputCardMemberNo", "TIADA")) || "TIADA",
+        name: upperTrim(getVal("inputCardName", "NAMA PENERIMA")) || "NAMA PENERIMA",
+        cat: upperTrim(getVal("inputCardCat", "TIADA")) || "TIADA",
+        dob: dobVal,
+        age: computedAge !== "TIADA" ? computedAge : (manualAge || "TIADA"),
+        year: upperTrim(getVal("inputCardYear", String(refYear))) || String(refYear),
+        cawangan: upperTrim(getVal("inputCardCawangan", "TIADA")) || "TIADA",
+        bahagian: upperTrim(getVal("inputCardBahagian", "TIADA")) || "TIADA",
+        pdm: formatPdmOrDefault(getVal("inputCardPdm", DEFAULT_PDM_NAME)),
+        headline: upperTrim(getVal("inputCardHeadline", "SELAMAT HARI LAHIR")) || "SELAMAT HARI LAHIR",
+        wish: getVal("inputCardWish", INITIAL_STATE.draft.wish),
+        sender: getVal("inputCardSender", INITIAL_STATE.draft.sender)
+      };
+
+      saveAll();
+      renderCardPreview();
+    }
+
+    function renderCardPreview() {
+      const d = state.draft || INITIAL_STATE.draft;
+      const allowedThemes = ["crimson", "royal-gold", "sapphire", "emerald"];
+      const theme = allowedThemes.includes(d.theme) ? d.theme : "crimson";
+
+      const wrapper = document.getElementById("a4ThemeWrapper");
+      if (wrapper) wrapper.className = `a4-sheet theme-${theme}`;
+
+      const displayYear = upperTrim(d.year) || String(getReferenceYear());
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+
+      setTxt("previewBannerYear", displayYear);
+      setTxt("previewCardHeadline", upperTrim(d.headline) || "SELAMAT HARI LAHIR");
+      setTxt("previewCardName", upperTrim(d.name) || "NAMA PENERIMA");
+      setTxt("previewCardDob", upperTrim(d.dob) || "TIADA");
+      setTxt("previewCardAge", upperTrim(d.age) || "TIADA");
+      setTxt("previewCardYear", displayYear);
+      setTxt("previewCardMemberNo", upperTrim(d.memberNo) || "TIADA");
+      setTxt("previewCardCat", upperTrim(d.cat) || "TIADA");
+      setTxt("previewCardCawangan", upperTrim(d.cawangan) || "TIADA");
+      setTxt("previewCardBahagian", upperTrim(d.bahagian) || "TIADA");
+      setTxt("previewCardPdm", formatPdmOrDefault(d.pdm));
+      setTxt("previewCardWish", upper(d.wish) || INITIAL_STATE.draft.wish);
+      setTxt("previewCardSender", upper(d.sender) || INITIAL_STATE.draft.sender);
+      syncLogos();
+    }
+
+    function markCardSent() {
+      const rec = state.members.find((m) => m.id === state.activeMemberId);
+      if (!rec) {
+        notify("SILA PILIH REKOD AHLI TERLEBIH DAHULU");
+        return;
+      }
+      rec.status = "DIHANTAR";
+      saveAll();
+      renderDashboardSection();
+      renderMembersTable();
+      notify("STATUS KAD DIREKODKAN SEBAGAI DIHANTAR");
+    }
+
+    async function downloadCardPng() {
+      try {
+        const sheet = document.querySelector("#printableA4Area .a4-sheet");
+        if (!sheet || typeof html2canvas !== "function") {
+          notify("FUNGSI MUAT TURUN PNG TIDAK TERSEDIA");
+          return;
+        }
+        notify("SEDANG MENJANA IMEJ KAD PNG...");
+        const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+        const link = document.createElement("a");
+        const safeName = (upperTrim(state.draft.name) || "KAD_HARI_LAHIR").replace(/[^A-Z0-9_-]/g, "_");
+        link.download = `${safeName}_${getActiveCalendarYear()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        notify("KAD PNG BERJAYA DIMUAT TURUN");
+      } catch (err) {
+        notify("GAGAL MENJANA IMEJ PNG");
+      }
+    }
+
+    function normalizeWhatsAppPhone(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "60" + digits.slice(1);
+      return digits;
+    }
+
+    function openWhatsAppEmpty() {
+      const phone = normalizeWhatsAppPhone(state.draft.phone);
+      const url = phone ? `https://wa.me/${phone}` : "https://wa.me/";
+      window.open(url, "_blank", "noopener,noreferrer");
+      notify("WHATSAPP DIBUKA");
+    }
+
+    function openWhatsAppTextOnly() {
+      const d = state.draft || INITIAL_STATE.draft;
+      const lines = [
+        `*${upperTrim(d.headline) || "SELAMAT HARI LAHIR"}*`,
+        `NAMA: ${upperTrim(d.name) || "NAMA PENERIMA"}`,
+        `TAHUN: ${upperTrim(d.year) || String(getReferenceYear())}`,
+        "",
+        upper(d.wish || INITIAL_STATE.draft.wish),
+        "",
+        `DARIPADA: ${upper(d.sender || INITIAL_STATE.draft.sender)}`
+      ].join("\n");
+      const phone = normalizeWhatsAppPhone(d.phone);
+      const encoded = encodeURIComponent(lines);
+      const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function setCalMode(mode) {
+      calMode = mode === "MONTH" ? "MONTH" : "YEAR";
+      const gridY = document.getElementById("calYearGrid");
+      const boxM = document.getElementById("calMonthBox");
+      if (gridY) gridY.classList.toggle("hidden", calMode !== "YEAR");
+      if (boxM) boxM.classList.toggle("hidden", calMode !== "MONTH");
+      renderCalendarSection();
+    }
+
+    function openMonthView(idx) {
+      calMonthIdx = idx;
+      calSelectedDay = null;
+      setCalMode("MONTH");
+    }
+
+    function stepCalMonth(delta) {
+      calMonthIdx = (calMonthIdx + delta + 12) % 12;
+      calSelectedDay = null;
+      renderCalendarSection();
+    }
+
+    function selectCalDay(day) {
+      calSelectedDay = day;
+      renderCalendarSection();
+    }
+
+    function renderCalendarSection() {
+      const MONTHS = [
+        "JANUARI", "FEBRUARI", "MAC", "APRIL", "MEI", "JUN",
+        "JULAI", "OGOS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DISEMBER"
+      ];
+      const activeYear = getActiveCalendarYear();
+      syncCalendarYearSelectOptions();
+
+      const heading = document.getElementById("calSectionHeading");
+      if (heading) heading.textContent = `KALENDAR SAMBUTAN HARI LAHIR • TAHUN ${activeYear}`;
+
+      const yearGrid = document.getElementById("calYearGrid");
+      if (yearGrid) {
+        yearGrid.innerHTML = MONTHS.map((mName, idx) => {
+          const cnt = state.members.filter((m) => {
+            const p = parseDobParts(m.dob);
+            return p && p.monthIndex === idx;
+          }).length;
+          return `
+            <button type="button" onclick="openMonthView(${idx})" class="text-left rounded-2xl bg-white hover:border-rose-300 p-5 border border-slate-200 shadow-sm transition cursor-pointer">
+              <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-400 uppercase">
+                <span>${mName}</span>
+                <span class="text-rose-600">${activeYear}</span>
+              </div>
+              <p class="text-lg font-extrabold text-slate-900 mt-2 uppercase">${cnt} <span class="text-xs font-bold text-slate-500">PENERIMA</span></p>
+            </button>
+          `;
+        }).join("");
+      }
+
+      if (calMode === "MONTH") {
+        const monthLabel = document.getElementById("calActiveMonthLabel");
+        if (monthLabel) monthLabel.textContent = `${MONTHS[calMonthIdx]} ${activeYear}`;
+
+        const daysGrid = document.getElementById("calDaysGrid");
+        if (daysGrid) {
+          const firstDow = new Date(activeYear, calMonthIdx, 1).getDay();
+          const totalDays = new Date(activeYear, calMonthIdx + 1, 0).getDate();
+          let html = "";
+          for (let i = 0; i < firstDow; i++) html += `<div class="h-12 rounded-xl bg-slate-50 border border-slate-100"></div>`;
+          for (let d = 1; d <= totalDays; d++) {
+            const count = state.members.filter((m) => {
+              const p = parseDobParts(m.dob);
+              return p && p.monthIndex === calMonthIdx && p.day === d;
+            }).length;
+            const activeDay = calSelectedDay === d;
+            html += `
+              <button type="button" onclick="selectCalDay(${d})" class="h-12 rounded-xl border p-1.5 flex flex-col justify-between items-start cursor-pointer ${activeDay ? "border-rose-600 bg-rose-50" : "border-slate-200 bg-white hover:bg-slate-50"}">
+                <span class="text-xs font-extrabold text-slate-900">${d}</span>
+                ${count > 0 ? `<span class="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">${count}</span>` : `<span class="text-[9px] font-bold text-slate-300">-</span>`}
+              </button>
+            `;
+          }
+          daysGrid.innerHTML = html;
+        }
+
+        const selTitle = document.getElementById("calSelectedTitle");
+        const listEl = document.getElementById("calMembersList");
+        const matches = state.members.filter((m) => {
+          const p = parseDobParts(m.dob);
+          if (!p || p.monthIndex !== calMonthIdx) return false;
+          if (calSelectedDay !== null) return p.day === calSelectedDay;
+          return true;
+        });
+
+        if (selTitle) {
+          selTitle.textContent = calSelectedDay !== null
+            ? `SENARAI PENERIMA — ${calSelectedDay} ${MONTHS[calMonthIdx]} ${activeYear} (${matches.length})`
+            : `SENARAI PENERIMA — ${MONTHS[calMonthIdx]} ${activeYear} (${matches.length})`;
+        }
+
+        if (listEl) {
+          listEl.innerHTML = matches.length === 0
+            ? `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-bold text-slate-400 uppercase">TIADA PENERIMA.</div>`
+            : matches.map((m) => `
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div>
+                  <p class="text-xs font-extrabold text-slate-900 uppercase">${esc(m.name)}</p>
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">${esc(m.dob || "TIADA")} • KATEGORI: ${esc(m.cat || "TIADA")}</p>
+                </div>
+                <button type="button" onclick="loadMemberIntoStudio('${m.id}')" class="rounded-lg bg-rose-700 text-white px-3 py-1.5 text-[10px] font-extrabold uppercase cursor-pointer">BUAT KAD</button>
+              </div>
+            `).join("");
         }
       }
     }
@@ -1100,14 +1710,7 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(String(e.target?.result || "{}"));
-          state = {
-            ...structuredClone(INITIAL_STATE),
-            ...parsed,
-            members: Array.isArray(parsed.members) ? parsed.members : []
-          };
-          saveAll();
-          renderAuthGate();
-          refreshUI();
+          window.hydrateState(parsed);
           notify("DATA SANDARAN DIPULIHKAN");
         } catch (err) {
           notify("FAIL SANDARAN TIDAK SAH");
@@ -1123,7 +1726,7 @@
       state.activeMemberId = null;
       state.draft = {
         ...structuredClone(INITIAL_STATE.draft),
-        year: String(getActiveCalendarYear())
+        year: String(getReferenceYear())
       };
       calSelectedDay = null;
       try {
