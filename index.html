@@ -388,6 +388,9 @@
             <span>STATUS AWAN:</span>
             <span id="healthCloudText">MENYEMAK...</span>
           </span>
+          <span id="healthCloudNote" class="text-[10px] font-bold text-slate-500 uppercase">
+            SIMPANAN PELAYAR AKTIF • SEMAK API KEY / AUTH JIKA MOD TEMPATAN
+          </span>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-500">JUMLAH REKOD: <strong id="healthTotalCount" class="text-slate-900">0</strong></span>
@@ -1451,6 +1454,7 @@
       const countEl = document.getElementById("healthTotalCount");
       const cloudTextEl = document.getElementById("healthCloudText");
       const cloudBadgeEl = document.getElementById("healthCloudBadge");
+      const cloudNoteEl = document.getElementById("healthCloudNote");
 
       if (yearEl) yearEl.textContent = String(getActiveCalendarYear());
       if (countEl) countEl.textContent = String((state.members || []).length);
@@ -1462,6 +1466,11 @@
         cloudBadgeEl.className = isCloudActive
           ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 px-3 py-1"
           : "inline-flex items-center gap-1.5 rounded-full bg-rose-100 text-rose-800 px-3 py-1";
+      }
+      if (isCloudActive !== null && cloudNoteEl) {
+        cloudNoteEl.textContent = isCloudActive
+          ? "DISINKRONKAN KE FIRESTORE AWAN"
+          : "DISIMPAN DI PELAYAR (MOD TEMPATAN)";
       }
     };
 
