@@ -381,6 +381,25 @@
 
     <main class="flex-1 p-5 sm:p-7 lg:p-9 min-w-0 space-y-7">
 
+      <div id="systemHealthBar" class="rounded-2xl bg-white border border-slate-200 px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-[11px] font-extrabold uppercase">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 py-1">
+            <span>TAHUN:</span>
+            <span id="healthActiveYear" class="text-amber-300">2027</span>
+          </span>
+          <span id="healthCloudBadge" class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 text-amber-800 px-3 py-1">
+            <span>STATUS AWAN:</span>
+            <span id="healthCloudText">MENYEMAK...</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">JUMLAH REKOD: <strong id="healthTotalCount" class="text-slate-900">0</strong></span>
+          <button type="button" onclick="forceYear2027()" class="rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 text-[10px] font-extrabold uppercase cursor-pointer">
+            PASTI 2027
+          </button>
+        </div>
+      </div>
+
       <section id="section-dashboard" class="space-y-6">
         <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-rose-950 p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div class="space-y-1.5">
@@ -956,12 +975,18 @@
             statusEl.textContent = "AWAN: FIRESTORE AKTIF";
             statusEl.className = "text-[9px] font-extrabold text-emerald-400 truncate mt-0.5 uppercase";
           }
+          if (typeof window.updateSystemHealthBar === "function") {
+            window.updateSystemHealthBar("FIRESTORE AKTIF", true);
+          }
           await this.pull();
         } catch (err) {
           const statusEl = document.getElementById("cloudSyncStatusLabel");
           if (statusEl) {
             statusEl.textContent = "AWAN: MOD TEMPATAN";
             statusEl.className = "text-[9px] font-extrabold text-rose-300 truncate mt-0.5 uppercase";
+          }
+          if (typeof window.updateSystemHealthBar === "function") {
+            window.updateSystemHealthBar("MOD TEMPATAN", false);
           }
           console.warn("MOD PENYIMPANAN TEMPATAN AKTIF:", err);
         }
@@ -1432,7 +1457,29 @@
       renderMembersTable();
       renderCalendarSection();
       syncStudioForm();
+      if (typeof window.updateSystemHealthBar === "function") {
+        window.updateSystemHealthBar();
+      }
     }
+
+    window.updateSystemHealthBar = function(overrideCloudText = null, isCloudActive = null) {
+      const yearEl = document.getElementById("healthActiveYear");
+      const countEl = document.getElementById("healthTotalCount");
+      const cloudTextEl = document.getElementById("healthCloudText");
+      const cloudBadgeEl = document.getElementById("healthCloudBadge");
+
+      if (yearEl) yearEl.textContent = String(getActiveCalendarYear());
+      if (countEl) countEl.textContent = String((state.members || []).length);
+
+      if (overrideCloudText && cloudTextEl) {
+        cloudTextEl.textContent = overrideCloudText;
+      }
+      if (isCloudActive !== null && cloudBadgeEl) {
+        cloudBadgeEl.className = isCloudActive
+          ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 px-3 py-1"
+          : "inline-flex items-center gap-1.5 rounded-full bg-rose-100 text-rose-800 px-3 py-1";
+      }
+    };
 
     function renderDashboardSection() {
       const MONTHS = [
