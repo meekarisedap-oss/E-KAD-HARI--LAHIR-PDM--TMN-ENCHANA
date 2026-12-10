@@ -367,14 +367,11 @@
           </button>
           <input id="restoreJsonFileInput" type="file" accept=".json,application/json" onchange="restoreBackupFile(event)" class="hidden" />
         </div>
-        <button type="button" onclick="forceYear2027()" class="w-full rounded-xl bg-amber-950/60 hover:bg-amber-900/70 border border-amber-800/60 px-3 py-2 text-[10px] font-extrabold text-amber-300 uppercase cursor-pointer transition">
+        <button type="button" onclick="forceYear2027()" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 text-[10px] font-extrabold uppercase cursor-pointer transition">
           TETAPKAN TAHUN 2027
         </button>
         <button type="button" onclick="resetSystemData()" class="w-full rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-900/60 px-3 py-2 text-[10px] font-extrabold text-rose-300 uppercase cursor-pointer transition">
           KOSONGKAN SEMUA REKOD
-        </button>
-        <button type="button" onclick="forceYear2027()" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 text-[10px] font-extrabold uppercase cursor-pointer transition">
-          TETAPKAN TAHUN 2027
         </button>
       </div>
     </aside>
@@ -1031,6 +1028,7 @@
     const DEFAULT_PDM_NAME = "PDM TAMAN KENCHANA";
     const DEFAULT_LOGO_MAIN = "https://placehold.co/88x88/be123c/ffffff?text=LOGO";
     const DEFAULT_LOGO_SENDER = "https://placehold.co/48x48/1e293b/ffffff?text=KETUA";
+
     function upperTrim(v) {
       return String(v ?? "").replace(/\uFEFF/g, "").trim().toUpperCase();
     }
@@ -1118,20 +1116,6 @@
       if (!isNaN(y) && y >= 1900 && y <= 2100) return y;
       const sysY = parseInt(getCurrentSystemYear(), 10);
       return Math.max(2027, sysY);
-    }
-
-    function forceYear2027() {
-      state.calendarYear = 2027;
-      state.draft.year = "2027";
-      state.members = state.members.map((m) => ({
-        ...m,
-        year: "2027",
-        age: m.dob && m.dob !== "TIADA" ? calculateAgeLabel(m.dob, 2027) : (m.age || "TIADA")
-      }));
-      calSelectedDay = null;
-      saveAll();
-      refreshUI();
-      notify("TAHUN SISTEM & REKOD DITETAPKAN KE 2027");
     }
 
     function syncCalendarYearSelectOptions() {
