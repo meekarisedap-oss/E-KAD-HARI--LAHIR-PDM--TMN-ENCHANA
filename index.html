@@ -124,13 +124,11 @@
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900">
 
-  <!-- Notifikasi status sistem -->
   <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-2xl bg-slate-900 px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-2xl border border-slate-700">
     <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
     <span id="toastText">SISTEM SEDIA</span>
   </div>
 
-  <!-- Skrin Log Masuk -->
   <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-rose-100 via-slate-50 to-amber-50">
     <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl border border-slate-200">
       <div class="flex flex-col items-center text-center mb-6">
@@ -162,7 +160,6 @@
     </div>
   </section>
 
-  <!-- Ruang Kerja Utama -->
   <div id="appWorkspace" class="hidden min-h-screen flex-col lg:flex-row">
     <aside class="w-full lg:w-72 bg-slate-900 text-slate-100 flex flex-col justify-between shrink-0">
       <div class="p-5">
@@ -238,12 +235,11 @@
     </aside>
 
     <main class="flex-1 p-5 sm:p-7 lg:p-9 min-w-0 space-y-6">
-      <!-- Bar Status Sistem -->
       <div id="systemHealthBar" class="rounded-2xl bg-white border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[11px] font-extrabold uppercase">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="rounded-full bg-slate-900 text-white px-3 py-1">TAHUN: <span id="healthActiveYear" class="text-amber-300">2027</span></span>
           <span id="healthCloudBadge" class="rounded-full bg-amber-100 text-amber-800 px-3 py-1">STATUS AWAN: <span id="healthCloudText">MOD TEMPATAN</span></span>
-          <span id="healthCloudNote" class="text-[10px] font-bold text-slate-500">SIMPANAN PELAYAR AKTIF</span>
+          <span id="healthCloudNote" class="text-[10px] font-bold text-slate-500">ARKIB & SIMPANAN PELAYAR AKTIF</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-500">JUMLAH REKOD: <strong id="healthTotalCount" class="text-slate-900">0</strong></span>
@@ -256,7 +252,6 @@
         </div>
       </div>
 
-      <!-- Seksyen Dashboard -->
       <section id="section-dashboard" class="space-y-6">
         <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-rose-950 p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -290,7 +285,6 @@
         </div>
       </section>
 
-      <!-- Seksyen Studio Kad A4 -->
       <section id="section-studio" class="hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-2xl font-extrabold text-slate-900 uppercase">STUDIO KAD UCAPAN A4</h2>
@@ -387,7 +381,6 @@
         </div>
       </section>
 
-      <!-- Seksyen Kalendar -->
       <section id="section-calendar" class="hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 id="calSectionHeading" class="text-2xl font-extrabold text-slate-900 uppercase">KALENDAR SAMBUTAN HARI LAHIR • TAHUN 2027</h2>
@@ -414,7 +407,6 @@
         </div>
       </section>
 
-      <!-- Seksyen Senarai Ahli -->
       <section id="section-members" class="hidden space-y-6">
         <div class="flex items-center justify-between gap-3">
           <h2 class="text-2xl font-extrabold text-slate-900 uppercase">DIREKTORI SENARAI AHLI</h2>
@@ -451,7 +443,6 @@
     </main>
   </div>
 
-  <!-- Modal Tambah / Edit Rekod Ahli -->
   <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
     <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-2 border-b">
@@ -530,11 +521,13 @@
       ready: false,
       db: null,
       appId: "portal-kad-lahir-2027",
-      async boot() {
+      lastError: "",
+      async boot(forceRetry = false) {
         try {
-          if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+          if (this.ready && !forceRetry) return true;
+          if (typeof __firebase_config === "undefined" || !__firebase_config) return false;
           const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
-          const app = initializeApp(cfg);
+          const app = initializeApp(cfg, forceRetry ? `retry_${Date.now()}` : "[DEFAULT]");
           const auth = getAuth(app);
           if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
@@ -544,6 +537,7 @@
           this.db = getFirestore(app);
           this.appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "portal-kad-lahir-2027";
           this.ready = true;
+          this.lastError = "";
 
           const statusEl = document.getElementById("cloudSyncStatusLabel");
           if (statusEl) {
@@ -554,8 +548,11 @@
             window.updateSystemHealthBar("FIRESTORE AKTIF", true, "DISINKRONKAN KE FIRESTORE AWAN");
           }
           await this.pull();
+          return true;
         } catch (err) {
+          this.ready = false;
           const errCode = String(err?.code || err?.message || "RALAT").toUpperCase();
+          this.lastError = errCode;
           const statusEl = document.getElementById("cloudSyncStatusLabel");
           if (statusEl) {
             statusEl.textContent = "AWAN: MOD TEMPATAN";
@@ -565,6 +562,7 @@
             window.updateSystemHealthBar("MOD TEMPATAN", false, `MOD TEMPATAN • ${errCode}`);
           }
           console.warn("MOD PENYIMPANAN TEMPATAN AKTIF:", err);
+          return false;
         }
       },
       docRef() {
@@ -574,16 +572,18 @@
       async push(payloadObj) {
         try {
           const ref = this.docRef();
-          if (!ref) return;
+          if (!ref) return false;
           await setDoc(ref, { data: JSON.stringify(payloadObj), updatedAt: Date.now() });
+          return true;
         } catch (err) {
           console.warn("RALAT PUSH FIREBASE:", err);
+          return false;
         }
       },
       async pull() {
         try {
           const ref = this.docRef();
-          if (!ref) return;
+          if (!ref) return false;
           const snap = await getDoc(ref);
           if (snap.exists() && snap.data()?.data) {
             const parsed = JSON.parse(snap.data().data);
@@ -591,8 +591,10 @@
               window.hydrateState(parsed);
             }
           }
+          return true;
         } catch (err) {
           console.warn("RALAT PULL FIREBASE:", err);
+          return false;
         }
       }
     };
@@ -604,6 +606,7 @@
 
   <script>
     const STORAGE_KEY_2027 = "PORTAL_KAD_HARI_LAHIR_2027_V1";
+    const ARCHIVE_KEY_2027 = "PORTAL_KAD_HARI_LAHIR_2027_ARKIB_V1";
     const DEFAULT_PDM_NAME = "PDM TAMAN KENCHANA";
     const DEFAULT_LOGO_MAIN = "https://placehold.co/88x88/be123c/ffffff?text=LOGO";
     const DEFAULT_LOGO_SENDER = "https://placehold.co/48x48/1e293b/ffffff?text=KETUA";
@@ -801,9 +804,28 @@
       return p && p.year ? String(p.year) : String(getReferenceYear());
     }
 
+    function writeSafeArchiveSnapshot() {
+      try {
+        if (!Array.isArray(state.members) || state.members.length === 0) return;
+        const snapshot = {
+          savedAt: new Date().toISOString(),
+          count: state.members.length,
+          calendarYear: getActiveCalendarYear(),
+          members: state.members,
+          draft: state.draft,
+          logo: state.logo,
+          senderLogo: state.senderLogo
+        };
+        localStorage.setItem(ARCHIVE_KEY_2027, JSON.stringify(snapshot));
+      } catch (err) {
+        console.warn("ARKIB AUTOMATIK TIDAK DAPAT DISIMPAN:", err);
+      }
+    }
+
     function saveAll() {
       try {
         localStorage.setItem(STORAGE_KEY_2027, JSON.stringify(state));
+        writeSafeArchiveSnapshot();
         if (window.cloudSync && window.cloudSync.ready) {
           window.cloudSync.push(state);
         }
@@ -957,13 +979,18 @@
       }
     }
 
-    function checkCloudNow() {
+    async function checkCloudNow() {
       const statusEl = document.getElementById("cloudSyncStatusLabel");
       const textEl = document.getElementById("healthCloudText");
       const badgeEl = document.getElementById("healthCloudBadge");
       const noteEl = document.getElementById("healthCloudNote");
 
-      if (window.cloudSync && window.cloudSync.ready) {
+      notify("SEDANG MENYEMAK SAMBUNGAN FIREBASE...");
+      const ok = window.cloudSync && typeof window.cloudSync.boot === "function"
+        ? await window.cloudSync.boot(true)
+        : false;
+
+      if (ok && window.cloudSync.ready) {
         if (statusEl) {
           statusEl.textContent = "AWAN: FIRESTORE AKTIF";
           statusEl.className = "text-[9px] font-extrabold text-emerald-400 truncate mt-0.5 uppercase";
@@ -971,17 +998,18 @@
         if (textEl) textEl.textContent = "FIRESTORE AKTIF";
         if (badgeEl) badgeEl.className = "rounded-full bg-emerald-100 text-emerald-800 px-3 py-1";
         if (noteEl) noteEl.textContent = "SAMBUNGAN AWAN AKTIF & SEGERAK";
-        window.cloudSync.push(state);
+        await window.cloudSync.push(state);
         notify("AWAN FIRESTORE AKTIF & DISEGERAKKAN");
       } else {
+        const errInfo = window.cloudSync?.lastError ? ` • ${window.cloudSync.lastError}` : "";
         if (statusEl) {
           statusEl.textContent = "AWAN: MOD TEMPATAN";
           statusEl.className = "text-[9px] font-extrabold text-amber-300 truncate mt-0.5 uppercase";
         }
         if (textEl) textEl.textContent = "MOD TEMPATAN";
         if (badgeEl) badgeEl.className = "rounded-full bg-amber-100 text-amber-800 px-3 py-1";
-        if (noteEl) noteEl.textContent = "SIMPANAN PELAYAR AKTIF • DATA SELAMAT";
-        notify("STATUS AWAN: MOD TEMPATAN AKTIF");
+        if (noteEl) noteEl.textContent = `ARKIB TEMPATAN SELAMAT${errInfo}`;
+        notify(`FIREBASE BELUM AKTIF${errInfo}`);
       }
     }
 
@@ -1004,9 +1032,7 @@
           : "rounded-full bg-amber-100 text-amber-800 px-3 py-1";
       }
       if (overrideNote && cloudNoteEl) {
-        cloudNoteEl.textContent = isCloudActive
-          ? overrideNote
-          : "SIMPANAN PELAYAR AKTIF • DATA SELAMAT";
+        cloudNoteEl.textContent = overrideNote;
       }
     };
 
@@ -1192,7 +1218,7 @@
       saveAll();
       refreshUI();
       closeMemberModal();
-      notify("REKOD AHLI BERJAYA DISIMPAN");
+      notify("REKOD AHLI BERJAYA DISIMPAN & DIARKIBKAN");
     }
 
     function deleteMemberRecord(id) {
@@ -1654,7 +1680,7 @@
           if (added > 0 && !state.activeMemberId) state.activeMemberId = state.members[0].id;
           saveAll();
           refreshUI();
-          notify(`${added} REKOD CSV BERJAYA DIIMPORT`);
+          notify(`${added} REKOD CSV BERJAYA DIIMPORT & DIARKIBKAN`);
         } catch (err) {
           notify("GAGAL MEMBACA FAIL CSV");
         } finally {
@@ -1693,14 +1719,15 @@
     }
 
     function downloadBackupFile() {
+      writeSafeArchiveSnapshot();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `SANDARAN_KAD_${getActiveCalendarYear()}.json`;
+      a.download = `ARKIB_SELAMAT_KAD_${getActiveCalendarYear()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      notify("FAIL SANDARAN DIMUAT TURUN");
+      notify("ARKIB DATA SELAMAT DIMUAT TURUN");
     }
 
     function restoreBackupFile(event) {
@@ -1711,9 +1738,9 @@
         try {
           const parsed = JSON.parse(String(e.target?.result || "{}"));
           window.hydrateState(parsed);
-          notify("DATA SANDARAN DIPULIHKAN");
+          notify("ARKIB DATA SELAMAT DIPULIHKAN");
         } catch (err) {
-          notify("FAIL SANDARAN TIDAK SAH");
+          notify("FAIL ARKIB TIDAK SAH");
         } finally {
           if (event?.target) event.target.value = "";
         }
@@ -1722,6 +1749,7 @@
     }
 
     function resetSystemData() {
+      writeSafeArchiveSnapshot();
       state.members = [];
       state.activeMemberId = null;
       state.draft = {
@@ -1736,7 +1764,7 @@
       }
       saveAll();
       refreshUI();
-      notify("SEMUA REKOD DIKOSONGKAN — SILA PILIH FAIL CSV BARU");
+      notify("ARKIB DISIMPAN & REKOD DIKOSONGKAN — PILIH CSV BARU");
       setTimeout(() => {
         triggerFilePicker("csvFileInput");
       }, 200);
