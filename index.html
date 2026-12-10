@@ -2268,9 +2268,14 @@
     function resetSystemData() {
       state.members = [];
       state.activeMemberId = null;
+      state.draft = {
+        ...structuredClone(INITIAL_STATE.draft),
+        year: String(getActiveCalendarYear())
+      };
+      calSelectedDay = null;
       saveAll();
       refreshUI();
-      notify("SEMUA REKOD TELAH DIKOSONGKAN");
+      notify("SEMUA REKOD TELAH DIKOSONGKAN — SEDIA UNTUK IMPORT BARU");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
