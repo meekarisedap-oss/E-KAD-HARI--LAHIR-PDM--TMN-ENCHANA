@@ -278,6 +278,7 @@
                 <span id="sidebarYearBadge" class="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">2027</span>
               </div>
               <p id="activeUserLabel" class="text-[11px] font-bold text-slate-400 truncate mt-0.5 uppercase">ADMIN • PENTADBIR</p>
+              <p id="cloudSyncStatusLabel" class="text-[9px] font-extrabold text-amber-300 truncate mt-0.5 uppercase">AWAN: MENYAMBUNG...</p>
             </div>
           </div>
           <button type="button" onclick="logoutSystem()" title="KELUAR SISTEM" class="rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white px-2.5 py-2 text-[10px] font-extrabold uppercase transition cursor-pointer">
@@ -944,8 +945,18 @@
           this.db = getFirestore(app);
           this.appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "portal-kad-lahir-2027";
           this.ready = true;
+          const statusEl = document.getElementById("cloudSyncStatusLabel");
+          if (statusEl) {
+            statusEl.textContent = "AWAN: FIRESTORE AKTIF";
+            statusEl.className = "text-[9px] font-extrabold text-emerald-400 truncate mt-0.5 uppercase";
+          }
           await this.pull();
         } catch (err) {
+          const statusEl = document.getElementById("cloudSyncStatusLabel");
+          if (statusEl) {
+            statusEl.textContent = "AWAN: MOD TEMPATAN";
+            statusEl.className = "text-[9px] font-extrabold text-rose-300 truncate mt-0.5 uppercase";
+          }
           console.warn("MOD PENYIMPANAN TEMPATAN AKTIF:", err);
         }
       },
