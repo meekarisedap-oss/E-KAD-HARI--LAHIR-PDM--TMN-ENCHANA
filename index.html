@@ -10,9 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================================
-       ASAS TIPOGRAFI & REKA BENTUK MODEN
-       ========================================================================== */
     :root {
       --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-display: 'Cinzel', Georgia, serif;
@@ -30,7 +27,6 @@
       font-family: var(--font-display);
     }
 
-    /* Bar Skrol Halus */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -46,9 +42,6 @@
       background: #94a3b8;
     }
 
-    /* ==========================================================================
-       REKA BENTUK KAD UCAPAN A4 (ANGGUN, SIMETRI & BEBAS LIMPAHAN TEKS)
-       ========================================================================== */
     .a4-preview-stage {
       width: 100%;
       display: flex;
@@ -107,7 +100,6 @@
         linear-gradient(180deg, #fff1f2 0%, #ffffff 50%, #fef9c3 100%);
     }
 
-    /* Hiasan bucu & gaya kotak ucapan mewah */
     .card-corner-ornament {
       position: absolute;
       width: 24px;
@@ -126,7 +118,6 @@
       box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255,255,255,0.9);
     }
 
-    /* Variasi Tema Mewah, Ceria & Hidup */
     .theme-crimson .a4-ornament-frame {
       border-color: #e11d48;
       background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
@@ -191,7 +182,6 @@
     .theme-emerald .card-accent-bg { background: linear-gradient(90deg, #059669, #047857); border-color: #34d399; color: #ffffff; }
     .theme-emerald .card-divider { background: linear-gradient(90deg, transparent, #059669, #eab308, #059669, transparent); }
 
-    /* Kawalan ketat supaya huruf tidak pernah keluar sempadan kad */
     .safe-wrap {
       max-width: 100%;
       overflow-wrap: break-word;
@@ -199,9 +189,6 @@
       word-break: break-word;
     }
 
-    /* ==========================================================================
-       CETAKAN A4 TEPAT (210MM X 297MM)
-       ========================================================================== */
     @media print {
       @page {
         size: A4 portrait;
@@ -239,15 +226,11 @@
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 selection:bg-rose-600 selection:text-white">
 
-  <!-- NOTIFIKASI TOAST MODEN -->
   <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-2xl bg-slate-900/95 backdrop-blur px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-2xl border border-slate-700">
     <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
     <span id="toastText">SISTEM SEDIA</span>
   </div>
 
-  <!-- ========================================================================
-       SKRIN LOG MASUK
-       ======================================================================== -->
   <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-rose-100 via-slate-50 to-amber-50">
     <div class="w-full max-w-md rounded-3xl bg-white/95 backdrop-blur p-7 sm:p-9 shadow-2xl border border-slate-200/80">
       <div class="flex flex-col items-center text-center mb-7">
@@ -282,15 +265,10 @@
     </div>
   </section>
 
-  <!-- ========================================================================
-       RUANG KERJA UTAMA (MENU KIRI MODEN + PAPARAN KANAN)
-       ======================================================================== -->
   <div id="appWorkspace" class="hidden min-h-screen flex flex-col lg:flex-row">
 
-    <!-- MENU SISI KIRI (SIDEBAR ANGGUN) -->
     <aside class="w-full lg:w-72 bg-slate-900 text-slate-100 flex flex-col justify-between shrink-0 border-b lg:border-b-0 lg:border-r border-slate-800">
       <div class="p-5">
-        <!-- PENJENAMAAN & PROFIL -->
         <div class="flex items-center justify-between gap-3 pb-5 border-b border-slate-800">
           <div class="flex items-center gap-3 min-w-0">
             <img id="sidebarLogo" src="https://placehold.co/52x52/be123c/ffffff?text=2027" alt="LOGO" onerror="this.src='https://placehold.co/52x52/be123c/ffffff?text=2027'" class="h-12 w-12 rounded-2xl object-cover border border-slate-700 bg-white shrink-0" />
@@ -307,7 +285,6 @@
           </button>
         </div>
 
-        <!-- MENU NAVIGASI UTAMA SEBELAH KIRI -->
         <div class="mt-6">
           <p class="px-3 text-[10px] font-extrabold tracking-widest text-slate-500 uppercase mb-2.5">MENU NAVIGASI</p>
           <nav class="space-y-1.5">
@@ -345,7 +322,6 @@
           </nav>
         </div>
 
-        <!-- LENCANA STATUS RINGKAS -->
         <div class="mt-6 rounded-2xl bg-slate-800/70 border border-slate-700/80 p-4">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">LENCANA PRESTASI</span>
@@ -364,7 +340,6 @@
         </div>
       </div>
 
-      <!-- KAWALAN DATA & FAIL -->
       <div class="p-5 border-t border-slate-800 bg-slate-950/40 space-y-2.5">
         <p class="text-[10px] font-extrabold tracking-widest text-slate-500 uppercase">PENGURUSAN DATA & LOGO</p>
         <div class="grid grid-cols-2 gap-2">
@@ -397,12 +372,8 @@
       </div>
     </aside>
 
-    <!-- KANDUNGAN UTAMA SEBELAH KANAN -->
     <main class="flex-1 p-5 sm:p-7 lg:p-9 min-w-0 space-y-7">
 
-      <!-- ====================================================================
-           1. PAPARAN DASHBOARD MODEN
-           ==================================================================== -->
       <section id="section-dashboard" class="space-y-6">
         <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-rose-950 p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div class="space-y-1.5">
@@ -422,7 +393,6 @@
           </div>
         </div>
 
-        <!-- 4 KAD METRIK UTAMA -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
             <div>
@@ -461,7 +431,6 @@
           </div>
         </div>
 
-        <!-- LENCANA KATEGORI AHLI (G, W, Y, P & BUKAN AHLI / TIADA) -->
         <div>
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-extrabold tracking-wider text-slate-700 uppercase">LENCANA KATEGORI (KLIK UNTUK LIHAT SENARAI)</h3>
@@ -530,7 +499,6 @@
           </div>
         </div>
 
-        <!-- SENARAI HARI INI & BULAN INI -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-4">
@@ -552,9 +520,6 @@
         </div>
       </section>
 
-      <!-- ====================================================================
-           2. STUDIO KAD UCAPAN A4 (ANGGUN, BERSIH & TERKAWAL)
-           ==================================================================== -->
       <section id="section-studio" class="hidden space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
@@ -581,7 +546,6 @@
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
-          <!-- PANEL PENYUNTINGAN SEBELAH KIRI -->
           <div class="xl:col-span-5 rounded-3xl bg-white p-6 border border-slate-200 shadow-sm space-y-3.5">
             <div class="pb-2.5 border-b border-slate-100 flex items-center justify-between">
               <h3 class="text-xs font-extrabold tracking-wider text-slate-800 uppercase">TETAPAN KANDUNGAN KAD</h3>
@@ -684,18 +648,15 @@
             </div>
           </div>
 
-          <!-- PRATONTON KAD A4 DI SEBELAH KANAN -->
           <div id="printableA4Area" class="xl:col-span-7 a4-preview-stage">
             <div id="a4ThemeWrapper" class="a4-sheet theme-crimson">
               <div class="a4-ornament-frame">
                 <div class="a4-inner-canvas">
-                  <!-- HIASAN BUCU KLASIK -->
                   <span class="card-corner-ornament card-corner-tl card-accent-text" aria-hidden="true"></span>
                   <span class="card-corner-ornament card-corner-tr card-accent-text" aria-hidden="true"></span>
                   <span class="card-corner-ornament card-corner-bl card-accent-text" aria-hidden="true"></span>
                   <span class="card-corner-ornament card-corner-br card-accent-text" aria-hidden="true"></span>
 
-                  <!-- BAHAGIAN ATAS KAD: LOGO UTAMA & LENCANA SAMBUTAN -->
                   <div class="w-full flex flex-col items-center gap-2 shrink-0 pt-0.5">
                     <div class="flex items-center justify-center gap-3">
                       <span class="text-base sm:text-lg select-none" aria-hidden="true">✨</span>
@@ -709,7 +670,6 @@
                     </span>
                   </div>
 
-                  <!-- BAHAGIAN TENGAH KAD: TAJUK, NAMA PENERIMA, INFO & UCAPAN -->
                   <div class="w-full flex flex-col items-center justify-center gap-2.5 my-auto py-1.5 min-h-0">
                     <div class="space-y-1">
                       <p class="text-[8.5px] font-extrabold tracking-[0.25em] text-amber-700 uppercase">✦ BINGKISAN DOA & INGATAN TULUS ✦</p>
@@ -729,7 +689,6 @@
                       </p>
                     </div>
 
-                    <!-- KOTAK MAKLUMAT LENGKAP AHLI / BUKAN AHLI DALAM KAD -->
                     <div class="w-full max-w-md rounded-2xl bg-white/95 border border-rose-200/90 shadow-sm px-4 py-2.5 text-left">
                       <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[9.5px] sm:text-[10.5px] font-extrabold uppercase leading-snug">
                         <div class="safe-wrap">
@@ -755,7 +714,6 @@
                       </div>
                     </div>
 
-                    <!-- KOTAK UCAPAN BERMUTU & MENYENTUH HATI -->
                     <div class="w-full max-w-md rounded-2xl card-wish-box border border-amber-300/80 px-4 py-3">
                       <p class="text-[8px] font-extrabold tracking-[0.2em] text-amber-700 uppercase mb-1">❝ DOA & HARAPAN KAMI ❞</p>
                       <p id="previewCardWish" class="text-[10px] sm:text-[11px] font-bold leading-relaxed text-slate-800 uppercase safe-wrap">
@@ -764,7 +722,6 @@
                     </div>
                   </div>
 
-                  <!-- BAHAGIAN BAWAH KAD: NAMA PENGHANTAR & LOGO PENGHANTAR -->
                   <div class="w-full border-t border-amber-300/70 pt-2 flex items-center justify-between gap-3 shrink-0">
                     <div class="text-left min-w-0 flex-1">
                       <p class="text-[8px] font-extrabold tracking-widest text-amber-800 uppercase leading-none">INGATAN TULUS DARIPADA</p>
@@ -782,9 +739,6 @@
         </div>
       </section>
 
-      <!-- ====================================================================
-           3. PAPARAN KALENDAR 12 BULAN & BULANAN (TAHUN AUTOMATIK)
-           ==================================================================== -->
       <section id="section-calendar" class="hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -841,9 +795,6 @@
         </div>
       </section>
 
-      <!-- ====================================================================
-           4. PAPARAN DIREKTORI SENARAI AHLI
-           ==================================================================== -->
       <section id="section-members" class="hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -889,9 +840,6 @@
     </main>
   </div>
 
-  <!-- ========================================================================
-       MODAL TAMBAH / KEMAS KINI AHLI
-       ======================================================================== -->
   <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
     <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -963,9 +911,6 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       PENYEGERAKAN AWAN FIREBASE (PORTAL-KAD-LAHIR-2027)
-       ======================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1039,9 +984,6 @@
     });
   </script>
 
-  <!-- ========================================================================
-       ENJIN UTAMA SISTEM KAD HARI LAHIR (KALENDAR TAHUN AUTOMATIK)
-       ======================================================================== -->
   <script>
     const STORAGE_KEY_2027 = "PORTAL_KAD_HARI_LAHIR_2027_V1";
     const DEFAULT_PDM_NAME = "PDM TAMAN KENCHANA";
@@ -1171,6 +1113,7 @@
       refreshUI();
       notify(`KALENDAR TAHUN ${nextY}`);
     }
+
     function calculateAgeLabel(dobStr, referenceYear = getActiveCalendarYear()) {
       const parts = parseDobParts(dobStr);
       if (!parts || !parts.year || isNaN(parts.year)) return "TIADA";
@@ -1261,24 +1204,6 @@
         }
       }
       return null;
-    }
-
-    function calculateAgeLabel(dobStr) {
-      const parts = parseDobParts(dobStr);
-      if (!parts || !parts.year || isNaN(parts.year)) return "TIADA";
-      const refYear = new Date().getFullYear();
-      const age = refYear - parts.year;
-      if (age < 0 || age > 130) return "TIADA";
-      return `${age} TAHUN`;
-    }
-
-    function extractYearLabel(dobStr, fallbackYear = getCurrentSystemYear()) {
-      const parts = parseDobParts(dobStr);
-      if (parts && parts.year && !isNaN(parts.year)) {
-        return String(parts.year);
-      }
-      const cleanFallback = upperTrim(fallbackYear);
-      return cleanFallback && cleanFallback !== "-" ? cleanFallback : getCurrentSystemYear();
     }
 
     function loadLocal() {
